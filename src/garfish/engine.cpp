@@ -39,21 +39,21 @@ gf::Engine* gf::Engine::loaded_engine = nullptr;
 gf::Engine::Engine()
     : logger(), path_finder(std::filesystem::current_path().parent_path().parent_path()), wi_manager(),
       wi_context(wi_manager.create_window(gf::wi::WindowType::WINDOWED, window_dims, title)),
-      vk_context(wi_manager, wi_context, path_finder) {
+      graphics_system(path_finder, wi_manager, wi_context) {
 
     assert(loaded_engine == nullptr);
     loaded_engine = this;
 
     wi_context.window.set_callback_window_resize([this](wi::WInputContext* context) {
-        this->get_vk_context()->resize_requested = true;
+        this->graphics_system.request_window_resize();
         wi::Extent2D dims = context->window.get_window_dims();
         this->window_dims.height = dims.height;
         this->window_dims.width = dims.width;
 
         if (dims.height == 0 || dims.width == 0)
-            this->should_render = false;
+            this->graphics_system.set_should_render(false);
         else
-            this->should_render = true;
+            this->graphics_system.set_should_render(true);
     });
 
     // TODO: input setup function
@@ -66,6 +66,9 @@ gf::Engine::Engine()
     wi_context.mouse.disable_cursor();
     wi_context.mouse.enable_raw_mouse();
     wi_context.mouse.set_callback_mouse_movement(Camera::glfw_camera_mouse);
+
+    if (graphics_system.is_initialized())
+        graphics_system.set_should_render(true);
 }
 
 gf::Engine::~Engine() {
@@ -86,104 +89,11 @@ void gf::Engine::run() {
         glfwPollEvents();
         should_kill_game = wi_context.window.should_window_close();
 
-        if (should_render == false) {
+        if (graphics_system.get_should_render() == false) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             continue;
         }
-        if (vk_context.resize_requested == true)
-            vk_context.resize_swapchain(window_dims.width, window_dims.height);
 
-        debug_ui::setup_imgui_frame(vk_context);
-
-        draw();
-
-        auto end = std::chrono::system_clock::now();
-        auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-        vk_context.stats.frametime = elapsed.count() / 1000.f;
+        graphics_system.draw_step(wi_context.window.get_window_dims());
     }
-}
-
-// TODO: renderer
-void gf::Engine::draw() {
-    ZoneScopedN("Engine::draw");
-    vk_context.update_scene(window_dims.width, window_dims.height);
-
-    // Synchronization - Wait until frame is ready
-    VK_CHECK(vkWaitForFences(vk_context.core.device, 1, &get_current_frame().render_fence, true, 1000000000));
-    VK_CHECK(vkResetFences(vk_context.core.device, 1, &get_current_frame().render_fence));
-
-    get_current_frame().deletion_stack.flush();
-    get_current_frame().frame_descriptors.clear_pools(vk_context.core.device);
-
-    // Acquire Swapchain - get the swapchain image
-    uint32_t swapchain_image_idx;
-    VkResult err = vkAcquireNextImageKHR(vk_context.core.device, vk_context.swapchain.swapchain, 1000000000,
-                                         get_current_frame().swapchain_semaphore, nullptr, &swapchain_image_idx);
-    if (err == VK_ERROR_OUT_OF_DATE_KHR) {
-        vk_context.resize_requested = true;
-        return;
-    }
-
-    // Command Buffer - Reset command buffer and get ready for submission
-    VkCommandBuffer cmd = get_current_frame().command_buffer;
-    VK_CHECK(vkResetCommandBuffer(cmd, 0));
-    VkCommandBufferBeginInfo cmd_begin_info = vk_init::begin_command(VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT);
-    VK_CHECK(vkBeginCommandBuffer(cmd, &cmd_begin_info));
-
-    // Image - Set up draw image
-    vk_context.draw_size.width
-        = std::min(vk_context.swapchain.swapchain_extent.width, vk_context.draw_image.image_size.width)
-        * vk_context.render_scale;
-    vk_context.draw_size.height
-        = std::min(vk_context.swapchain.swapchain_extent.height, vk_context.draw_image.image_size.height)
-        * vk_context.render_scale;
-    vkl_img::transition_image(cmd, vk_context.draw_image.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
-
-    // Action - perform actual commands
-
-    vk_context.draw_background(cmd);
-
-    vkl_img::transition_image(cmd, vk_context.draw_image.image, VK_IMAGE_LAYOUT_GENERAL,
-                              VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-    vkl_img::transition_image(cmd, vk_context.depth_image.image, VK_IMAGE_LAYOUT_UNDEFINED,
-                              VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
-
-    vk_context.draw_geometry(cmd, &get_current_frame());
-
-    // Transition and Copy - transition both images to optimal layout and copy image
-    vkl_img::transition_image(cmd, vk_context.draw_image.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-                              VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-    vkl_img::transition_image(cmd, vk_context.swapchain.swapchain_images[swapchain_image_idx],
-                              VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    vkl_img::copy_image_to_image(cmd, vk_context.draw_image.image,
-                                 vk_context.swapchain.swapchain_images[swapchain_image_idx], vk_context.draw_size,
-                                 vk_context.swapchain.swapchain_extent);
-
-    vkl_img::transition_image(cmd, vk_context.swapchain.swapchain_images[swapchain_image_idx],
-                              VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-
-    // Imgui - Draw imgui
-    debug_ui::draw_imgui(vk_context, cmd, vk_context.swapchain.swapchain_image_views[swapchain_image_idx]);
-
-    // Final Transition - transition transition swapchain image to presentation
-    vkl_img::transition_image(cmd, vk_context.swapchain.swapchain_images[swapchain_image_idx],
-                              VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-
-    // Submission and presentation - submit buffer, semaphores, and queue, then present
-    VK_CHECK(vkEndCommandBuffer(cmd));
-    VkCommandBufferSubmitInfo cmd_info = vk_init::submit_command(cmd);
-    VkSemaphoreSubmitInfo wait_info = vk_init::submit_semaphore(get_current_frame().swapchain_semaphore,
-                                                                VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT_KHR);
-    VkSemaphoreSubmitInfo signal_info
-        = vk_init::submit_semaphore(get_current_frame().render_semaphore, VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT);
-    VkSubmitInfo2 submit = vk_init::submit_info(&cmd_info, &signal_info, &wait_info);
-    VK_CHECK(vkQueueSubmit2(vk_context.core.graphics_queue, 1, &submit, get_current_frame().render_fence));
-    VkPresentInfoKHR present_info = vk_init::present_info(&vk_context.swapchain.swapchain,
-                                                          &get_current_frame().render_semaphore, &swapchain_image_idx);
-    VkResult present_res = vkQueuePresentKHR(vk_context.core.graphics_queue, &present_info);
-    if (present_res == VK_ERROR_OUT_OF_DATE_KHR)
-        vk_context.resize_requested = true;
-
-    frame_number++;
-    FrameMark;
 }

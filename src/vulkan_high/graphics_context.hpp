@@ -3,6 +3,7 @@
 
 #include <common/delstack.hpp>
 #include <common/paths.hpp>
+#include <garfish/stats.hpp>
 #include <vulkan_low/descriptors/desc_allocgrow.hpp>
 #include <vulkan_low/graphics_context/alloc.hpp>
 #include <vulkan_low/graphics_context/core.hpp>
@@ -14,9 +15,10 @@ struct GraphicsContext {
 
     GraphicsContext(const com::PathFinder& path_finder, gf::wi::WIManager& wi_manager,
                     gf::wi::WInputContext& wi_context)
-        : path_finder(path_finder), core(&wi_manager, &wi_context), alloc(core.instance, core.gpu, core.device),
-          imm_frame(&core), gpu_allocator(&core, &alloc, &imm_frame) {
+        : stats(), path_finder(path_finder), core(&wi_manager, &wi_context),
+          alloc(core.instance, core.gpu, core.device), imm_frame(&core), gpu_allocator(&core, &alloc, &imm_frame) {
 
+        // TODO: messy to put here.
         std::vector<vkl_desc::DescriptorAllocatorGrowable::PoolSizeRatio> sizes
             = {{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1}};
         global_descriptor_allocator.init(core.device, 10, sizes);
@@ -33,6 +35,7 @@ struct GraphicsContext {
     vkl_frames::ImmediateFrame imm_frame;
     vkl_desc::DescriptorAllocatorGrowable global_descriptor_allocator;
     vkl_res::ImageBufferAllocator gpu_allocator;
+    gf::EngineStats stats;
 };
 } // namespace gs
 #endif

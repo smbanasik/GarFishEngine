@@ -12,8 +12,7 @@
 #include <string>
 
 #include <common/logger.hpp>
-#include <garfish/vulkan.hpp>
-#include <garfish/ecs_temp/world.hpp>
+#include <vulkan_high/graphics_system.hpp>
 #include <window_input/wi_manager.hpp>
 
 namespace gf {
@@ -43,25 +42,19 @@ class Engine {
      * @brief Return the current frame in use.
      * @returns The current frame.
      */
-    vkl_frames::Frame& get_current_frame() { return vk_context.frame_data.active_frames[frame_number % FRAME_OVERLAP]; }
+    vkl_frames::Frame& get_current_frame() { return graphics_system.get_current_frame(); }
 
     /**
      * @brief Get frame number.
      * @returns The frame number.
      */
-    uint64_t get_frame() { return frame_number; } // TODO: renderer responsibility
+    uint64_t get_frame() { return graphics_system.get_frame_number(); }
 
     /**
      * @brief Get the glfw context with this engine.
      * @returns The glfw context.
      */
     wi::WInputContext* get_glfw_context() { return &wi_context; }
-
-    /**
-     * @brief Get the vulkan context with this engine.
-     * @returns The vk context.
-     */
-    VkManager* get_vk_context() { return &vk_context; };
 
     bool should_render = true;
     // Do not declare these below contexts!
@@ -76,19 +69,10 @@ class Engine {
     // This declaration order cannot be changed
     wi::WIManager wi_manager;
     wi::WInputContext wi_context;
-    VkManager vk_context; // TODO: becomes renderer
+    gs::GraphicsSystem graphics_system;
     // ------------------
 
-    gf_ecs::World world;
-
-    uint64_t frame_number = 0;
     bool should_kill_game = false;
-
-    /**
-     * @brief An additional draw function.
-     * @todo Provide more details.
-     */
-    void draw(); // TODO: removed for renderer
 
     static Engine* loaded_engine;
     Engine(const Engine& other) = delete;

@@ -19,8 +19,7 @@
     } while (0)
 
 gs::Renderer::Renderer(gs::GraphicsContext& graphics_context, gf::wi::Extent2D dims)
-    : swapchain(&graphics_context.core, dims.width, dims.height), frame_data(&graphics_context.core),
-      frame_renderer(graphics_context, dims), frame_number(0) {}
+    : swapchain(&graphics_context.core, dims.width, dims.height), frame_data(&graphics_context.core), frame_number(0) {}
 
 void gs::Renderer::resize_swapchain(VkDevice device, gf::wi::Extent2D dims) {
 
@@ -35,11 +34,12 @@ void gs::Renderer::resize_swapchain(VkDevice device, gf::wi::Extent2D dims) {
     window_resize_requested = false;
 }
 
-void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, gf::wi::Extent2D dims) {
+void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer,
+                                gf::wi::Extent2D dims) {
 
     ZoneScopedN("Renderer::render_frame");
 
-    frame_renderer.update_scene(dims);
+    frame_renderer.update_scene(graphics_context, dims);
 
     // Synchronization - Wait until frame is ready
     VK_CHECK(vkWaitForFences(graphics_context.core.device, 1, &get_current_frame().render_fence, true, 1000000000));
@@ -72,14 +72,14 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, gf::wi::E
 
     // Action - perform actual commands
 
-    frame_renderer.draw_background(graphics_context, cmd);
+    frame_renderer.draw_background(graphics_context, cmd, draw_size);
 
     vkl_img::transition_image(cmd, frame_renderer.draw_image.image, VK_IMAGE_LAYOUT_GENERAL,
                               VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     vkl_img::transition_image(cmd, frame_renderer.depth_image.image, VK_IMAGE_LAYOUT_UNDEFINED,
                               VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
 
-    frame_renderer.draw_geometry(graphics_context, cmd, &get_current_frame());
+    frame_renderer.draw_geometry(graphics_context, cmd, &get_current_frame(), draw_size);
 
     // Transition and Copy - transition both images to optimal layout and copy image
     vkl_img::transition_image(cmd, frame_renderer.draw_image.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,

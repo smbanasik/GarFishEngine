@@ -5,6 +5,7 @@
 
 #include <vulkan/vulkan.h>
 
+#include <vulkan_high/asset_managers.hpp>
 #include <vulkan_high/frame_renderer.hpp>
 #include <vulkan_high/graphics_context.hpp>
 #include <vulkan_low/framedata.hpp>
@@ -28,9 +29,10 @@ class Renderer {
      */
     void resize_swapchain(VkDevice device, gf::wi::Extent2D dims);
 
-    void render_frame(gs::GraphicsContext& graphics_context, gf::wi::Extent2D dims);
+    void render_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer, gf::wi::Extent2D dims);
 
     bool is_window_resize_requested() { return window_resize_requested; }
+    void request_window_resize() { window_resize_requested = true; }
     uint64_t get_frame_number() { return frame_number; }
     vkl_frames::Frame& get_current_frame() {
         return frame_data.active_frames[frame_number % vkl_frames::FRAME_OVERLAP];
@@ -38,7 +40,6 @@ class Renderer {
 
     vkl_frames::SwapChain swapchain;
     vkl_frames::FrameData frame_data;
-    gs::FrameRenderer frame_renderer;
     uint64_t frame_number;
     VkExtent2D draw_size{};
     float render_scale = 1.f;

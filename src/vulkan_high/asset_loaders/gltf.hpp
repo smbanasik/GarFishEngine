@@ -17,10 +17,12 @@
 #include <fastgltf/glm_element_traits.hpp>
 #include <fastgltf/tools.hpp>
 
+#include <vulkan_high/asset_managers.hpp>
+#include <vulkan_high/graphics_context.hpp>
+#include <vulkan_high/render_types.hpp>
 #include <vulkan_high/renderables/irenderable.hpp>
 #include <vulkan_high/renderables/meshnode.hpp>
 #include <vulkan_high/renderables/node.hpp>
-#include <vulkan_high/render_types.hpp>
 #include <vulkan_low/descriptors/desc_allocgrow.hpp>
 #include <vulkan_low/images.hpp>
 #include <vulkan_low/types.hpp>
@@ -45,7 +47,7 @@ class LoadedGLTF : public vkh_render::IRenderable {
 
     vkl_desc::DescriptorAllocatorGrowable descriptor_pool;
     vkl_res::AllocatedBuffer material_data_buffer;
-    VkManager* creator = nullptr;
+    VkDevice device{};
     ~LoadedGLTF() { clear_all(); };
 
     virtual void draw(const glm::mat4& top_matrix, vkl::DrawContext& ctx);
@@ -54,7 +56,8 @@ class LoadedGLTF : public vkh_render::IRenderable {
     void clear_all();
 };
 
-std::optional<std::shared_ptr<LoadedGLTF>> load_gltf(VkManager* engine, std::string_view file_path);
+std::optional<std::shared_ptr<LoadedGLTF>> load_gltf(gs::GraphicsContext& graphics_context,
+                                                     gs::AssetManagers& asset_managers, std::string_view file_path);
 VkFilter extract_filter(fastgltf::Filter filter);
 VkSamplerMipmapMode extract_mipmap_mode(fastgltf::Filter filter);
 std::optional<vkl_res::AllocatedImage> load_image(vkl_res::ImageBufferAllocator* allocator, fastgltf::Asset& asset,

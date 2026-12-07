@@ -1,15 +1,17 @@
 /**
-* @file
-* @brief Material manager to simplify material creation.
-* @author Spencer Banasik
-*/
+ * @file
+ * @brief Material manager to simplify material creation.
+ * @author Spencer Banasik
+ */
 #ifndef GF_MAT_MANAGER_HPP
 #define GF_MAT_MANAGER_HPP
 
-#include <unordered_map>
 #include <memory>
+#include <unordered_map>
 
+#include <vulkan_high/graphics_context.hpp>
 #include <vulkan_high/materials/imaterial.hpp>
+#include <vulkan_high/pipeline_environment.hpp>
 
 namespace gf {
 class VkManager;
@@ -20,16 +22,15 @@ namespace vkh_mat {
 typedef vkh_mat::IBaseMaterial Material;
 
 /**
-* @class MaterialManager
-* @brief Used to automatically initialize and build materials.
-* @author Spencer Banasik
-* @details Used to automatically initialize and build materials.
-*/
+ * @class MaterialManager
+ * @brief Used to automatically initialize and build materials.
+ * @author Spencer Banasik
+ * @details Used to automatically initialize and build materials.
+ */
 class MaterialManager {
-public:
-    MaterialManager(gf::VkManager* engine, VkDevice* device)
-        : device(device),
-        engine(engine) {};
+  public:
+    MaterialManager(gs::GraphicsContext& graphics_context, const gs::PipelineEnvironment& pipeline_environment)
+        : graphics_context(&graphics_context), pipeline_environment(pipeline_environment) {};
 
     /**
      * @brief Produces an instance of a material from the class.
@@ -37,11 +38,11 @@ public:
      * @param [in] material_name The name of the material.
      * @returns A pointer to the initialized material.
      */
-    template<class T>
+    template <class T>
     Material* create_material(const std::string& material_name) {
         T material;
-        material.set_device(device);
-        material.build_pipelines(engine);
+        material.set_device(graphics_context->core.device);
+        material.build_pipelines(*graphics_context, pipeline_environment);
         materials[material_name] = std::make_unique<T>(std::move(material));
         return materials.at(material_name).get();
     }
@@ -49,10 +50,10 @@ public:
     /**
      * @brief Adds a material to the manager.
      * @param [in] material_name Name of the material.
-     * @param [in] sacrafice Material that is cannibalized by the manager.
+     * @param [in] sacrifice Material that is cannibalized by the manager.
      * @returns A pointer to the new material.
      */
-    Material* add_material(const std::string& material_name, std::unique_ptr<Material> sacrafice);
+    Material* add_material(const std::string& material_name, std::unique_ptr<Material> sacrifice);
 
     /**
      * @brief Gets the material by name.
@@ -61,10 +62,10 @@ public:
      */
     Material* get_material(const std::string& material_name);
 
-private:
-    VkDevice* device;
-    gf::VkManager* engine;
+  private:
+    gs::GraphicsContext* graphics_context;
+    gs::PipelineEnvironment pipeline_environment;
     std::unordered_map<std::string, std::unique_ptr<Material>> materials;
 };
-}
+} // namespace vkh_mat
 #endif

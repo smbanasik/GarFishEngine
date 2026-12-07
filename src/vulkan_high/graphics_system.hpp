@@ -8,13 +8,10 @@
 
 #include <common/paths.hpp>
 #include <garfish/stats.hpp>
-#include <vulkan_high/default_data.hpp>
+#include <vulkan_high/asset_managers.hpp>
 #include <vulkan_high/graphics_context.hpp>
-#include <vulkan_high/image_manager.hpp>
-#include <vulkan_high/materials/material_manager.hpp>
-#include <vulkan_high/mesh_manager.hpp>
+#include <vulkan_high/render_targets.hpp>
 #include <vulkan_high/renderer.hpp>
-#include <vulkan_text/font_manager.hpp>
 #include <window_input/wi_types.hpp>
 
 namespace gf {
@@ -47,20 +44,20 @@ class GraphicsSystem {
     bool is_initialized() { return is_init; }
     bool get_should_render() { return should_render; }
     void set_should_render(bool should_render) { this->should_render = should_render; }
+    void request_window_resize() { renderer.request_window_resize(); }
+    vkl_frames::Frame& get_current_frame() { return renderer.get_current_frame(); }
+    uint64_t get_frame_number() { return renderer.get_frame_number(); }
 
-    void draw_step(gf::wi::Extent2D dims) {};
+    void draw_step(gf::wi::Extent2D dims);
 
-    gf::EngineStats stats; // TODO: rename to renderer stats
+    VkDescriptorSetLayout gpu_scene_data_descriptor_layout{};
+    RenderTargetFormats render_target_formats;
 
     GraphicsContext graphics_context;
-    vkh::ImageManager image_manager;
-    vkh_font_manager::FontManager font_manager;
-    // vkh_mat::MaterialManager
-    //     mat_manager; // TODO: oops! this requires the vk_manager thrown into it. We're coming back to this.
-    vkh::MeshManager mesh_manager;
+    AssetManagers asset_managers;
 
-    gs::DefaultData default_data;
-    gs::Renderer renderer;
+    Renderer renderer;
+    FrameRenderer frame_renderer;
 
   private:
     bool is_init = false;

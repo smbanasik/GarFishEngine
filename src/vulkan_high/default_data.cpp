@@ -18,11 +18,12 @@ gs::DefaultData::DefaultData(VkDevice device, vkh::ImageManager& image_alloc) : 
         }
     }
 
-    image_alloc.add_texture_from_data("white", (void*)&white, VkExtent3D{1, 1, 1});
-    image_alloc.add_texture_from_data("gray", (void*)&gray, VkExtent3D{1, 1, 1});
-    image_alloc.add_texture_from_data("black", (void*)&black, VkExtent3D{1, 1, 1});
-    image_alloc.add_texture_from_data("magenta", (void*)&magenta, VkExtent3D{1, 1, 1});
-    image_alloc.add_texture_from_data("error_checkerboard", pixels.data(), VkExtent3D{1, 1, 1});
+    this->white = image_alloc.add_texture_from_data("white", (void*)&white, VkExtent3D{1, 1, 1});
+    this->gray = image_alloc.add_texture_from_data("gray", (void*)&gray, VkExtent3D{1, 1, 1});
+    this->black = image_alloc.add_texture_from_data("black", (void*)&black, VkExtent3D{1, 1, 1});
+    this->magenta = image_alloc.add_texture_from_data("magenta", (void*)&magenta, VkExtent3D{1, 1, 1});
+    this->error_checkerboard
+        = image_alloc.add_texture_from_data("error_checkerboard", pixels.data(), VkExtent3D{1, 1, 1});
 
     VkSamplerCreateInfo sampl{.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};
     sampl.magFilter = VK_FILTER_NEAREST;

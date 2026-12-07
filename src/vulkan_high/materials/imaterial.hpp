@@ -1,16 +1,18 @@
 /**
-* @file
-* @brief Contains interface for building materials
-* @author Spencer Banasik
-* @related IBaseMaterial
-*/
+ * @file
+ * @brief Contains interface for building materials
+ * @author Spencer Banasik
+ * @related IBaseMaterial
+ */
 #ifndef VKH_IMATERIAL_HPP
 #define VKH_IMATERIAL_HPP
 #include <stdint.h>
 
-#include <vulkan_low/mat_types.hpp>
-#include <vulkan_low/images.hpp>
+#include <vulkan_high/graphics_context.hpp>
+#include <vulkan_high/pipeline_environment.hpp>
 #include <vulkan_low/descriptors/desc_allocgrow.hpp>
+#include <vulkan_low/images.hpp>
+#include <vulkan_low/mat_types.hpp>
 
 namespace gf {
 class VkManager;
@@ -22,7 +24,7 @@ namespace vkh_mat {
  * @brief Interface for a material's resources
  * @details A virtual destructor is needed as the bare minimum for
  * inheritance polymorphism to work. A child class should implement
- * a derivation of IMaterialResources, which can then be passed to 
+ * a derivation of IMaterialResources, which can then be passed to
  * the material's write_material function.
  */
 struct IMaterialResources {
@@ -46,20 +48,21 @@ struct IBaseMaterial {
     /**
      * @brief Initializes the material.
      * @param engine A pointer to VkManager to pass essential data.
-     * @details Your material should have at minimum one pipeline, but optionall more for 
+     * @details Your material should have at minimum one pipeline, but optionall more for
      * each type of MaterialPass.
-     * 
+     *
      * The material will need to load its shaders through this function, often done with a hard coded path,
      * and build the descriptor layout here. These will go into the pipeline layout as apart of its descriptor
      * layouts. Once those are made, the pipelines can be built and the shaders may be destroyed.
-     * 
+     *
      * @note On VkPipeline, these describe what configurations and shaders to run for a given object. These are fairly
      * expensive to use so limiting the amount of pipelines we create is good!
-     * 
+     *
      * @note On VkShaderModule, these are processed shader files which are pre-compiled, which provide the GPU with
      * our shader programs.
      */
-    virtual void build_pipelines(gf::VkManager* engine) = 0;
+    virtual void build_pipelines(gs::GraphicsContext& graphics_context,
+                                 const gs::PipelineEnvironment& pipeline_environment) = 0;
 
     /**
      * @brief Deletes the built pipelines and layouts.
@@ -71,7 +74,7 @@ struct IBaseMaterial {
      * @brief Allows the device to be set without a constructor.
      * @param device The device to be passed.
      */
-    virtual void set_device(VkDevice* device) = 0;
+    virtual void set_device(VkDevice device) = 0;
 
     /**
      * @brief Produce a material instance from the given parameters
@@ -82,15 +85,15 @@ struct IBaseMaterial {
      * @param descriptor_allocator Allocator to produce the instance's descriptor set.
      * @returns A material instance to be used with a mesh.
      * @todo the device may not be needed since we have set_device (for the RAII destructor)
-     * 
+     *
      * @details The write material function needs to create a MaterialInstance. This is done by
      * assigning stored pipelines to the pipeline member variable, creating a descriptor set with
      * the allocator, and then updating that set with a DescriptorWriter and the IMaterialResources.
      */
     virtual vkl::MaterialInstance write_material(VkDevice device, vkl::MaterialPass pass,
-        const IMaterialResources& resources,
-        vkl_desc::DescriptorAllocatorGrowable& descriptor_allocator) = 0;
+                                                 const IMaterialResources& resources,
+                                                 vkl_desc::DescriptorAllocatorGrowable& descriptor_allocator) = 0;
 };
 
-}
+} // namespace vkh_mat
 #endif

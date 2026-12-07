@@ -9,31 +9,35 @@
 
 vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness()
     : opaque_pipeline(), transparent_pipeline(), material_layout(), writer(), device() {};
-vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness(VkDevice* device)
+vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness(VkDevice device)
     : opaque_pipeline(), transparent_pipeline(), material_layout(), writer(), device(device) {};
-vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness(gf::VkManager* engine)
-    : opaque_pipeline(), transparent_pipeline(), material_layout(), writer(), device(&engine->core.device) {
-    build_pipelines(engine);
+vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness(gs::GraphicsContext& graphics_context,
+                                                        const gs::PipelineEnvironment& pipeline_environment)
+    : opaque_pipeline(), transparent_pipeline(), material_layout(), writer(), device(graphics_context.core.device) {
+    build_pipelines(graphics_context, pipeline_environment);
 }
 vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness(GLTFMetallic_Roughness&& other) noexcept
     : opaque_pipeline(std::move(other.opaque_pipeline)), transparent_pipeline(std::move(other.transparent_pipeline)),
       material_layout(std::move(other.material_layout)), writer(std::move(other.writer)),
       device(std::move(other.device)) {
-    other.device = nullptr;
+    other.device = VK_NULL_HANDLE;
 }
 vkh_mat::GLTFMetallic_Roughness::~GLTFMetallic_Roughness() {
-    if (device != nullptr)
-        clear_resources(*device);
+    if (device != VK_NULL_HANDLE)
+        clear_resources(device);
 }
 
-void vkh_mat::GLTFMetallic_Roughness::build_pipelines(gf::VkManager* engine) {
+void vkh_mat::GLTFMetallic_Roughness::build_pipelines(gs::GraphicsContext& graphics_context,
+                                                      const gs::PipelineEnvironment& pipeline_environment) {
     VkShaderModule mesh_vertex_shader;
-    if (!gf::vk_pipe::load_shader_module(engine->path_finder.get_file_path("shaders/mesh.vert.spv").string().c_str(),
-                                         engine->core.device, &mesh_vertex_shader))
+    if (!gf::vk_pipe::load_shader_module(
+            graphics_context.path_finder.get_file_path("shaders/mesh.vert.spv").string().c_str(),
+            graphics_context.core.device, &mesh_vertex_shader))
         std::cout << "| ERROR: vertex shader not built.\n";
     VkShaderModule mesh_frag_shader;
-    if (!gf::vk_pipe::load_shader_module(engine->path_finder.get_file_path("shaders/mesh.frag.spv").string().c_str(),
-                                         engine->core.device, &mesh_frag_shader))
+    if (!gf::vk_pipe::load_shader_module(
+            graphics_context.path_finder.get_file_path("shaders/mesh.frag.spv").string().c_str(),
+            graphics_context.core.device, &mesh_frag_shader))
         std::cout << "| ERROR: fragment shader not built.\n";
 
     VkPushConstantRange matrix_range{};
@@ -47,9 +51,9 @@ void vkh_mat::GLTFMetallic_Roughness::build_pipelines(gf::VkManager* engine) {
     layout_builder.add_binding(2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
 
     material_layout
-        = layout_builder.build(engine->core.device, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT);
+        = layout_builder.build(graphics_context.core.device, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT);
 
-    VkDescriptorSetLayout layouts[] = {engine->gpu_scene_data_descriptor_layout, material_layout};
+    VkDescriptorSetLayout layouts[] = {pipeline_environment.gpu_scene_data_descriptor_layout, material_layout};
 
     VkPipelineLayoutCreateInfo mesh_layout_info = gf::vk_init::pipeline_layout_info();
     mesh_layout_info.setLayoutCount = 2;
@@ -58,7 +62,7 @@ void vkh_mat::GLTFMetallic_Roughness::build_pipelines(gf::VkManager* engine) {
     mesh_layout_info.pushConstantRangeCount = 1;
 
     VkPipelineLayout new_layout;
-    vkCreatePipelineLayout(engine->core.device, &mesh_layout_info, nullptr, &new_layout);
+    vkCreatePipelineLayout(graphics_context.core.device, &mesh_layout_info, nullptr, &new_layout);
 
     // This is a SOFT COPY! Meaning that we can only destroy one of them!
     opaque_pipeline.layout = new_layout;
@@ -72,20 +76,21 @@ void vkh_mat::GLTFMetallic_Roughness::build_pipelines(gf::VkManager* engine) {
         .set_multisampling_none()
         .disable_blending()
         .enable_depthtest(true, VK_COMPARE_OP_GREATER_OR_EQUAL)
-        .set_color_attachment_format(engine->draw_image.image_format)
-        .set_depth_format(engine->depth_image.image_format);
+        .set_color_attachment_format(pipeline_environment.render_target_formats.draw)
+        .set_depth_format(pipeline_environment.render_target_formats.depth);
     pipe_builder.pipeline_layout = new_layout;
 
-    opaque_pipeline.pipeline = pipe_builder.build_pipeline(engine->core.device);
+    opaque_pipeline.pipeline = pipe_builder.build_pipeline(graphics_context.core.device);
 
     pipe_builder.enable_blending_additive();
     pipe_builder.enable_depthtest(false, VK_COMPARE_OP_GREATER_OR_EQUAL);
 
-    transparent_pipeline.pipeline = pipe_builder.build_pipeline(engine->core.device);
+    transparent_pipeline.pipeline = pipe_builder.build_pipeline(graphics_context.core.device);
 
-    vkDestroyShaderModule(engine->core.device, mesh_frag_shader, nullptr);
-    vkDestroyShaderModule(engine->core.device, mesh_vertex_shader, nullptr);
+    vkDestroyShaderModule(graphics_context.core.device, mesh_frag_shader, nullptr);
+    vkDestroyShaderModule(graphics_context.core.device, mesh_vertex_shader, nullptr);
 }
+
 void vkh_mat::GLTFMetallic_Roughness::clear_resources(VkDevice device) {
     vkDestroyPipelineLayout(device, transparent_pipeline.layout, nullptr);
     vkDestroyDescriptorSetLayout(device, material_layout, nullptr);

@@ -1,9 +1,9 @@
 /**
-* @file
-* @brief Contains interface for building materials
-* @author Spencer Banasik
-* @related MaterialImage
-*/
+ * @file
+ * @brief Contains interface for building materials
+ * @author Spencer Banasik
+ * @related MaterialImage
+ */
 #ifndef MAT_IMG_HPP
 #define MAT_IMG_HPP
 
@@ -13,11 +13,10 @@
 
 namespace vkh_mat {
 struct MaterialImage : public IBaseMaterial {
-public:
-
+  public:
     MaterialImage();
-    MaterialImage(VkDevice* device);
-    MaterialImage(gf::VkManager* engine);
+    MaterialImage(VkDevice device);
+    MaterialImage(gs::GraphicsContext& graphics_context, const gs::PipelineEnvironment& pipeline_environment);
     MaterialImage(MaterialImage& other) = delete;
     MaterialImage(MaterialImage&& other) noexcept;
     MaterialImage& operator=(MaterialImage& other) = delete;
@@ -29,22 +28,22 @@ public:
         material_layout = std::move(other.material_layout);
         writer = std::move(other.writer);
         device = std::move(other.device);
-        other.device = nullptr;
+        other.device = VK_NULL_HANDLE;
         return *this;
     }
     ~MaterialImage();
 
-    void set_device(VkDevice* device) override { this->device = device; };
-    void build_pipelines(gf::VkManager* engine) override;
+    void set_device(VkDevice device) override { this->device = device; };
+    void build_pipelines(gs::GraphicsContext& graphics_context,
+                         const gs::PipelineEnvironment& pipeline_environment) override;
     vkl::MaterialInstance write_material(VkDevice device, vkl::MaterialPass pass, const IMaterialResources& resources,
-        vkl_desc::DescriptorAllocatorGrowable& descriptor_allocator) override;
+                                         vkl_desc::DescriptorAllocatorGrowable& descriptor_allocator) override;
 
     struct MaterialResources : public IMaterialResources {
         vkl_res::AllocatedImage color_image;
         VkSampler color_sampler;
 
-        MaterialResources(const vkl_res::ImageBufferAllocator& allocator)
-            : color_image(allocator) {
+        MaterialResources(const vkl_res::ImageBufferAllocator& allocator) : color_image(allocator) {
             color_sampler = nullptr;
         };
     };
@@ -54,9 +53,9 @@ public:
     VkDescriptorSetLayout material_layout;
     vkl_desc::DescriptorWriter writer;
 
-private:
+  private:
     void clear_resources(VkDevice device) override;
-    VkDevice* device;
+    VkDevice device;
 };
-}
+} // namespace vkh_mat
 #endif
