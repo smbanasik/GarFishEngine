@@ -44,12 +44,10 @@ class Renderer {
     VkExtent2D draw_size{};
     float render_scale = 1.f;
 
-    // TODO: need to figure out best way to integrate this
-    // TODO: need to update debug_ui to not use the vk_context
     void temp_init_debug_ui(gs::GraphicsContext& graphics_context, gf::wi::WIManager& wi_manager,
                             gf::wi::WInputContext& wi_context);
-    void temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context) {};
-    void temp_run_debug_ui_frame() {};
+    void temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context);
+    void temp_run_debug_ui_frame(VkCommandBuffer cmd, VkImageView image_view);
 
   private:
     bool window_resize_requested = false;

@@ -93,7 +93,7 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRend
                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
 
     // Imgui - Draw imgui
-    // debug_ui::draw_imgui(vk_context, cmd, vk_context.swapchain.swapchain_image_views[swapchain_image_idx]);
+    temp_run_debug_ui_frame(cmd, swapchain.swapchain_image_views[swapchain_image_idx]);
 
     // Final Transition - transition transition swapchain image to presentation
     vkl_img::transition_image(cmd, swapchain.swapchain_images[swapchain_image_idx],
@@ -121,5 +121,13 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRend
 void gs::Renderer::temp_init_debug_ui(gs::GraphicsContext& graphics_context, gf::wi::WIManager& wi_manager,
                                       gf::wi::WInputContext& wi_context) {
 
-    // gf::debug_ui::init_imgui(*this, wi_manager.get_window(&wi_context));
+    gf::debug_ui::init_imgui(graphics_context, *this, wi_manager.get_window(&wi_context));
+}
+
+void gs::Renderer::temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context) {
+    gf::debug_ui::setup_imgui_frame(graphics_context, *this);
+}
+void gs::Renderer::temp_run_debug_ui_frame(VkCommandBuffer cmd, VkImageView image_view) {
+
+    gf::debug_ui::draw_imgui(*this, cmd, image_view);
 }

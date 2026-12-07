@@ -6,11 +6,11 @@
 
 #include <vulkan_low/initializers.hpp>
 
-void gf::debug_ui::draw_imgui(VkManager& vk_context, VkCommandBuffer cmd, VkImageView target_image_view) {
+void gf::debug_ui::draw_imgui(gs::Renderer& renderer, VkCommandBuffer cmd, VkImageView target_image_view) {
     VkRenderingAttachmentInfo color_attachment
         = vk_init::attachment_info(target_image_view, nullptr, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     VkRenderingInfo render_info
-        = vk_init::rendering_info(vk_context.swapchain.swapchain_extent, &color_attachment, nullptr);
+        = vk_init::rendering_info(renderer.swapchain.swapchain_extent, &color_attachment, nullptr);
 
     vkCmdBeginRendering(cmd, &render_info);
 
@@ -19,31 +19,21 @@ void gf::debug_ui::draw_imgui(VkManager& vk_context, VkCommandBuffer cmd, VkImag
     vkCmdEndRendering(cmd);
 }
 
-void gf::debug_ui::setup_imgui_frame(VkManager& vk_context) {
+void gf::debug_ui::setup_imgui_frame(gs::GraphicsContext& graphics_context, gs::Renderer& renderer) {
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
     // ImGui::ShowDemoWindow();
     if (ImGui::Begin("background")) {
-        ImGui::SliderFloat("Render Scale", &vk_context.render_scale, 0.3f, 1.0f);
-
-        vkl::ComputeEffect& selected = vk_context.background_effects[vk_context.current_background_effect];
-        ImGui::Text("Selected effect: ", selected.name);
-        ImGui::SliderInt("Effect Index", &vk_context.current_background_effect, 0,
-                         vk_context.background_effects.size() - 1);
-
-        ImGui::InputFloat4("data1", (float*)&selected.data.data1);
-        ImGui::InputFloat4("data2", (float*)&selected.data.data2);
-        ImGui::InputFloat4("data3", (float*)&selected.data.data3);
-        ImGui::InputFloat4("data4", (float*)&selected.data.data4);
+        ImGui::SliderFloat("Render Scale", &renderer.render_scale, 0.3f, 1.0f);
     }
     if (ImGui::Begin("Stats")) {
-        ImGui::Text("frametime %f ms", vk_context.stats.frametime);
-        ImGui::Text("draw time %f ms", vk_context.stats.mesh_draw_time);
-        ImGui::Text("update time %f ms", vk_context.stats.scene_update_time);
-        ImGui::Text("triangles %i", vk_context.stats.triangle_count);
-        ImGui::Text("draws %i", vk_context.stats.drawcall_count);
+        ImGui::Text("frametime %f ms", graphics_context.stats.frametime);
+        ImGui::Text("draw time %f ms", graphics_context.stats.mesh_draw_time);
+        ImGui::Text("update time %f ms", graphics_context.stats.scene_update_time);
+        ImGui::Text("triangles %i", graphics_context.stats.triangle_count);
+        ImGui::Text("draws %i", graphics_context.stats.drawcall_count);
         ImGui::End();
     }
     ImGui::End();
@@ -51,7 +41,7 @@ void gf::debug_ui::setup_imgui_frame(VkManager& vk_context) {
     ImGui::Render();
 }
 
-void gf::debug_ui::init_imgui(VkManager& vk_context, GLFWwindow* window) {
+void gf::debug_ui::init_imgui(gs::GraphicsContext& graphics_context, gs::Renderer& renderer, GLFWwindow* window) {
 
     VkDescriptorPoolSize pool_sizes[] = {{VK_DESCRIPTOR_TYPE_SAMPLER, 1000},
                                          {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000},
@@ -73,29 +63,29 @@ void gf::debug_ui::init_imgui(VkManager& vk_context, GLFWwindow* window) {
     pool_info.pPoolSizes = pool_sizes;
 
     VkDescriptorPool imguiPool;
-    vkCreateDescriptorPool(vk_context.core.device, &pool_info, nullptr, &imguiPool);
+    vkCreateDescriptorPool(graphics_context.core.device, &pool_info, nullptr, &imguiPool);
 
     ImGui::CreateContext();
     ImGui_ImplGlfw_InitForVulkan(window, true);
     ImGui_ImplVulkan_InitInfo init_info = {};
-    init_info.Instance = vk_context.core.instance;
-    init_info.PhysicalDevice = vk_context.core.gpu;
-    init_info.Device = vk_context.core.device;
-    init_info.Queue = vk_context.core.graphics_queue;
+    init_info.Instance = graphics_context.core.instance;
+    init_info.PhysicalDevice = graphics_context.core.gpu;
+    init_info.Device = graphics_context.core.device;
+    init_info.Queue = graphics_context.core.graphics_queue;
     init_info.DescriptorPool = imguiPool;
     init_info.MinImageCount = 3;
     init_info.ImageCount = 3;
     init_info.UseDynamicRendering = true;
     init_info.PipelineRenderingCreateInfo = {.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO};
     init_info.PipelineRenderingCreateInfo.colorAttachmentCount = 1;
-    init_info.PipelineRenderingCreateInfo.pColorAttachmentFormats = &vk_context.swapchain.swapchain_format;
+    init_info.PipelineRenderingCreateInfo.pColorAttachmentFormats = &renderer.swapchain.swapchain_format;
     init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
 
     ImGui_ImplVulkan_Init(&init_info);
     ImGui_ImplVulkan_CreateFontsTexture();
 
-    VkDevice device = vk_context.core.device;
-    vk_context.global_deletion_stack.push_function([device, imguiPool]() {
+    VkDevice device = graphics_context.core.device;
+    graphics_context.global_deletion_stack.push_function([device, imguiPool]() {
         ImGui_ImplVulkan_Shutdown();
         vkDestroyDescriptorPool(device, imguiPool, nullptr);
     });

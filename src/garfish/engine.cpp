@@ -18,7 +18,6 @@
 
 #include <common/logger.hpp>
 #include <common/paths.hpp>
-#include <garfish/vulkan.hpp>
 #include <vulkan_high/debug_ui.hpp>
 #include <vulkan_low/images.hpp>
 #include <vulkan_low/initializers.hpp>
