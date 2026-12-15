@@ -12,6 +12,7 @@
 #include <vulkan_high/graphics_context.hpp>
 #include <vulkan_high/materials/imaterial.hpp>
 #include <vulkan_high/pipeline_environment.hpp>
+#include <vulkan_low/mat_types.hpp>
 
 namespace gf {
 class VkManager;
@@ -50,7 +51,7 @@ class MaterialManager {
     /**
      * @brief Adds a material to the manager.
      * @param [in] material_name Name of the material.
-     * @param [in] sacrifice Material that is cannibalized by the manager.
+     * @param [in] sacrifice Material that is consumed by the manager.
      * @returns A pointer to the new material.
      */
     Material* add_material(const std::string& material_name, std::unique_ptr<Material> sacrifice);
@@ -62,10 +63,29 @@ class MaterialManager {
      */
     Material* get_material(const std::string& material_name);
 
+    /**
+     * @brief Adds a material instance to the manager.
+     * @param [in] material_name Name of the material instance.
+     * @param [in] sacrifice Material instance that is inserted into the manager.
+     * @returns A pointer to the new material instance.
+     */
+    vkl::MaterialInstance* add_material_instance(const std::string& material_instance_name,
+                                                 vkl::MaterialInstance& instance);
+
+    /**
+     * @brief Gets the material instance by name.
+     * @param [in] material_name Name of material instance.
+     * @returns A pointer to the material instance.
+     */
+    vkl::MaterialInstance* get_material_instance(const std::string& material_instance_name);
+
+    void delete_material_instance(const std::string& material_instance_name);
+
   private:
     gs::GraphicsContext* graphics_context;
     gs::PipelineEnvironment pipeline_environment;
     std::unordered_map<std::string, std::unique_ptr<Material>> materials;
+    std::unordered_map<std::string, std::unique_ptr<vkl::MaterialInstance>> material_instances;
 };
 } // namespace vkh_mat
 #endif

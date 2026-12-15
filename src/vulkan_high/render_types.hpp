@@ -29,8 +29,9 @@ struct GLTFMaterial {
 struct GeoSurface {
     uint32_t start_idx;
     uint32_t count;
-    vkl::Bounds bounds; // TODO: need to create a version of surfaces without this
-    std::shared_ptr<GLTFMaterial> material;
+    vkl::Bounds bounds;
+    vkl::MaterialInstance*
+        material; // TODO: should be a handle, but a non-owning pointer is acceptable while we use unordered map.
 };
 
 /**

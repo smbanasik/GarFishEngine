@@ -46,7 +46,7 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRend
     VK_CHECK(vkResetFences(graphics_context.core.device, 1, &get_current_frame().render_fence));
 
     get_current_frame().deletion_stack.flush();
-    get_current_frame().frame_descriptors.clear_pools(graphics_context.core.device);
+    get_current_frame().frame_descriptors.clear_pools();
 
     // Acquire Swapchain - get the swapchain image
     uint32_t swapchain_image_idx;

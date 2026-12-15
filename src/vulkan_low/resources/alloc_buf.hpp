@@ -7,8 +7,8 @@
 
 #include <utility>
 
-#include <vulkan/vulkan.h>
 #include <vk_mem_alloc.h>
+#include <vulkan/vulkan.h>
 
 #include <common/refcount.hpp>
 
@@ -31,43 +31,23 @@ struct AllocatedBuffer {
     com::RefCounter counter;
     const ImageBufferAllocator* allocator;
 
-    AllocatedBuffer()
-        : buffer(nullptr),
-        allocation(nullptr),
-        info(),
-        counter(),
-        allocator(nullptr) {}
+    AllocatedBuffer() : buffer(nullptr), allocation(nullptr), info(), counter(), allocator(nullptr) {}
     AllocatedBuffer(const ImageBufferAllocator& allocator)
-        : buffer(nullptr),
-        allocation(nullptr),
-        info(),
-        counter(),
-        allocator(&allocator) {}
+        : buffer(nullptr), allocation(nullptr), info(), counter(), allocator(&allocator) {}
     AllocatedBuffer(const AllocatedBuffer& other);
     AllocatedBuffer(AllocatedBuffer&& other) noexcept;
-    AllocatedBuffer& operator=(const AllocatedBuffer& other) {
-        if (this == &other)
-            return *this;
-        buffer = other.buffer;
-        allocation = other.allocation;
-        info = other.info;
-        counter = other.counter;
-        allocator = other.allocator;
-        return *this;
+    void swap(AllocatedBuffer& other) noexcept {
+        std::swap(buffer, other.buffer);
+        std::swap(allocation, other.allocation);
+        std::swap(info, other.info);
+        std::swap(counter, other.counter);
+        std::swap(allocator, other.allocator);
     }
-    AllocatedBuffer& operator=(AllocatedBuffer&& other) noexcept {
-        if (this == &other)
-            return *this;
-        buffer = std::move(other.buffer);
-        allocation = std::move(other.allocation);
-        info = std::move(other.info);
-        counter = std::move(other.counter);
-        allocator = std::move(other.allocator);
-        other.buffer = nullptr;
-        other.allocation = nullptr;
+    AllocatedBuffer& operator=(AllocatedBuffer other) {
+        swap(other);
         return *this;
     }
     ~AllocatedBuffer();
 };
-}
+} // namespace vkl_res
 #endif

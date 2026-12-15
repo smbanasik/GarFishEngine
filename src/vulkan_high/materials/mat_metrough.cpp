@@ -2,10 +2,11 @@
 
 #include <iostream>
 
-#include <garfish/vulkan.hpp>
 #include <vulkan_low/descriptors/desc_layoutbuilder.hpp>
 #include <vulkan_low/initializers.hpp>
 #include <vulkan_low/mat_types.hpp>
+#include <vulkan_low/pipelines.hpp>
+#include <vulkan_low/shader_types.hpp>
 
 vkh_mat::GLTFMetallic_Roughness::GLTFMetallic_Roughness()
     : opaque_pipeline(), transparent_pipeline(), material_layout(), writer(), device() {};
@@ -112,7 +113,7 @@ vkl::MaterialInstance vkh_mat::GLTFMetallic_Roughness::write_material(
     else
         mat_data.pipeline = &opaque_pipeline;
 
-    mat_data.material_set = descriptor_allocator.allocate(device, material_layout);
+    mat_data.material_set = descriptor_allocator.allocate(material_layout);
     writer.clear();
     writer.write_buffer(0, mat_resources->data_buffer, sizeof(MaterialConstants), mat_resources->data_buffer_offset,
                         VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER);

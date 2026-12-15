@@ -48,7 +48,7 @@ gs::GraphicsSystem::~GraphicsSystem() {
 
     vkDestroyDescriptorSetLayout(graphics_context.core.device, gpu_scene_data_descriptor_layout, nullptr);
 
-    graphics_context.global_descriptor_allocator.destroy_pools(graphics_context.core.device);
+    graphics_context.global_descriptor_allocator.destroy_pools();
     graphics_context.global_deletion_stack.flush();
 }
 

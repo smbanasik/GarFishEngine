@@ -15,7 +15,8 @@
 #include <window_input/wi_types.hpp>
 
 // Temp data
-#include <vulkan_high/asset_loaders/gltf.hpp>
+#include <garfish/scenes/scene.hpp>
+#include <vulkan_high/asset_loaders/gltf_loader.hpp>
 #include <vulkan_high/asset_managers.hpp>
 #include <vulkan_high/renderables/node.hpp>
 
@@ -56,8 +57,7 @@ class FrameRenderer {
     std::unordered_map<std::string,
                        std::shared_ptr<vkh_render::Node>> temp_loaded_nodes; // TODO: asset manager
     std::unordered_map<std::string,
-                       std::shared_ptr<gf::vk_loader::LoadedGLTF>>
-        temp_loaded_scenes; // TODO: asset manager
+                       std::shared_ptr<scenes::Scene>> temp_loaded_scenes; // TODO: asset manager
     std::vector<vkl::ComputeEffect> temp_background_effects;
     int temp_current_background_effect{0};
     VkPipeline temp_gradient_pipeline;

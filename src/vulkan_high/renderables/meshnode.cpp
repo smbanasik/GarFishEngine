@@ -7,7 +7,7 @@ void vkh_render::MeshNode::draw(const glm::mat4& top_matrix, vkl::DrawContext& c
         render.first_index = surface.start_idx;
         render.index_count = surface.count;
         render.index_buffer = mesh->mesh_buffers.index_buffer.buffer;
-        render.material = &surface.material->data;
+        render.material = surface.material;
         render.transform = node_matrix;
         render.bounds = surface.bounds;
         render.vertex_buffer_address = mesh->mesh_buffers.vertex_buffer_address;

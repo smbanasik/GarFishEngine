@@ -23,3 +23,7 @@ vkl_res::AllocatedImage* vkh::ImageManager::add_texture_from_file(const std::str
 vkl_res::AllocatedImage* vkh::ImageManager::get_texture(const std::string& texture_name) {
     return &textures.at(texture_name);
 }
+
+void vkh::ImageManager::delete_texture(const std::string& texture_name) {
+    textures.erase(texture_name);
+}

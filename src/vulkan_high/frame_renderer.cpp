@@ -32,18 +32,7 @@ gs::FrameRenderer::FrameRenderer(GraphicsContext& graphics_context, AssetManager
     draw_image_usage |= VK_IMAGE_USAGE_STORAGE_BIT;
     draw_image_usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
 
-    // VmaAllocationCreateInfo image_alloc_info = {};
-    // image_alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
-    // image_alloc_info.requiredFlags = VkMemoryPropertyFlags(VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-
-    // VkImageCreateInfo image_info = gf::vk_init::image_info(draw_image.image_format, image_size, draw_image_usage);
-    //  vmaCreateImage(graphics_context.alloc.allocator, &image_info, &image_alloc_info, &draw_image.image,
-    //                 &draw_image.allocation, nullptr);
     draw_image = graphics_context.gpu_allocator.create_image(image_size, draw_image.image_format, draw_image_usage);
-
-    // VkImageViewCreateInfo view_info
-    //     = gf::vk_init::image_view_info(draw_image.image_format, draw_image.image, VK_IMAGE_ASPECT_COLOR_BIT);
-    // vkCreateImageView(graphics_context.core.device, &view_info, nullptr, &draw_image.image_view);
 
     depth_image.image_format = VK_FORMAT_D32_SFLOAT;
     depth_image.image_size = image_size;
@@ -52,20 +41,11 @@ gs::FrameRenderer::FrameRenderer(GraphicsContext& graphics_context, AssetManager
 
     depth_image = graphics_context.gpu_allocator.create_image(image_size, depth_image.image_format, depth_usage_flags);
 
-    // VkImageCreateInfo depth_image_info
-    //     = gf::vk_init::image_info(depth_image.image_format, image_size, depth_usage_flags);
-    // vmaCreateImage(graphics_context.alloc.allocator, &depth_image_info, &image_alloc_info, &depth_image.image,
-    //                &depth_image.allocation, nullptr);
-    // VkImageViewCreateInfo depth_view_info
-    //     = gf::vk_init::image_view_info(depth_image.image_format, depth_image.image, VK_IMAGE_ASPECT_DEPTH_BIT);
-    // vkCreateImageView(graphics_context.core.device, &depth_view_info, nullptr, &depth_image.image_view);
-
     {
         vkl_desc::DescriptorLayoutBuilder builder;
         builder.add_binding(0, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE);
         draw_image_descriptor_layout = builder.build(graphics_context.core.device, VK_SHADER_STAGE_COMPUTE_BIT);
-        draw_image_descriptors = graphics_context.global_descriptor_allocator.allocate(graphics_context.core.device,
-                                                                                       draw_image_descriptor_layout);
+        draw_image_descriptors = graphics_context.global_descriptor_allocator.allocate(draw_image_descriptor_layout);
     }
 
     vkl_desc::DescriptorWriter writer;
@@ -123,8 +103,7 @@ void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, VkComma
     // Setup for drawing
     vkl_res::AllocatedBuffer gpu_scene_data_buffer = graphics_context.gpu_allocator.create_buffer(
         sizeof(vkl::GPUSceneData), VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU);
-    frame->deletion_stack.push_function(
-        [gpu_scene_data_buffer, this] { gpu_scene_data_buffer.counter.can_delete_resources(); });
+    frame->deletion_stack.push_function([gpu_scene_data_buffer, this] {});
 
     VmaAllocationInfo info;
     vmaGetAllocationInfo(graphics_context.alloc.allocator, gpu_scene_data_buffer.allocation, &info);
@@ -132,8 +111,7 @@ void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, VkComma
     vkl::GPUSceneData* scene_uniform_data = reinterpret_cast<vkl::GPUSceneData*>(info.pMappedData);
     *scene_uniform_data = scene_data;
 
-    VkDescriptorSet global_descriptor
-        = frame->frame_descriptors.allocate(graphics_context.core.device, gpu_scene_layout_reference);
+    VkDescriptorSet global_descriptor = frame->frame_descriptors.allocate(gpu_scene_layout_reference);
     vkl_desc::DescriptorWriter writer;
     writer.write_buffer(0, gpu_scene_data_buffer.buffer, sizeof(vkl::GPUSceneData), 0,
                         VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER);
@@ -352,7 +330,9 @@ void gs::FrameRenderer::init_temp_data(GraphicsContext& graphics_context, AssetM
     temp_loaded_nodes[text_mesh->name] = std::move(sentence);
 
     std::string structurePath = graphics_context.path_finder.get_file_path("assets/structure.glb").string();
-    auto structureFile = gf::vk_loader::load_gltf(graphics_context, asset_managers, structurePath);
+    scenes::Scene::SceneInfo structure_info{"structure", structurePath};
+
+    auto structureFile = loader::gltf::load_gltf(graphics_context, asset_managers, structure_info);
     assert(structureFile.has_value());
     temp_loaded_scenes["structure"] = *structureFile;
 

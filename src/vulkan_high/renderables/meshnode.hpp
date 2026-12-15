@@ -1,8 +1,8 @@
 /**
-* @file
-* @author Spencer Banasik
-* @relates IRenderable
-*/
+ * @file
+ * @author Spencer Banasik
+ * @relates IRenderable
+ */
 #ifndef T_MESHNODE_HPP
 #define T_MESHNODE_HPP
 
@@ -12,8 +12,8 @@
 
 #include <glm/mat4x4.hpp>
 
-#include <vulkan_low/types.hpp>
 #include <vulkan_high/render_types.hpp>
+#include <vulkan_low/types.hpp>
 
 namespace vkh_render {
 
@@ -22,8 +22,8 @@ namespace vkh_render {
  * @brief A specialized node which has a MeshAsset.
  */
 struct MeshNode : public Node {
-    std::shared_ptr<vkh_render::MeshAsset> mesh;
+    vkh_render::MeshAsset* mesh; // TODO: should be a handle, but acceptable while we have unordered maps.
     virtual void draw(const glm::mat4& top_matrix, vkl::DrawContext& ctx);
 };
-}
+} // namespace vkh_render
 #endif

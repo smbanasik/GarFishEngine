@@ -72,6 +72,8 @@ class Engine {
     gs::GraphicsSystem graphics_system;
     // ------------------
 
+    // TODO: scene manager
+
     bool should_kill_game = false;
 
     static Engine* loaded_engine;

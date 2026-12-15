@@ -2,10 +2,11 @@
 
 #include <iostream>
 
-#include <garfish/vulkan.hpp>
 #include <vulkan_low/descriptors/desc_layoutbuilder.hpp>
 #include <vulkan_low/initializers.hpp>
 #include <vulkan_low/mat_types.hpp>
+#include <vulkan_low/pipelines.hpp>
+#include <vulkan_low/shader_types.hpp>
 
 vkh_mat::MaterialImage::MaterialImage()
     : opaque_pipeline(), transparent_pipeline(), material_layout(), writer(), device() {};
@@ -106,7 +107,7 @@ vkl::MaterialInstance vkh_mat::MaterialImage::write_material(
     else
         mat_data.pipeline = &opaque_pipeline;
 
-    mat_data.material_set = descriptor_allocator.allocate(device, material_layout);
+    mat_data.material_set = descriptor_allocator.allocate(material_layout);
     writer.clear();
     writer.write_image(0, mat_resources->color_image.image_view, mat_resources->color_sampler,
                        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);

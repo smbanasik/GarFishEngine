@@ -12,6 +12,8 @@
 
 #include <vulkan_low/images.hpp>
 
+// TODO: convert to destructible_manager and move creation functions into helpers
+
 namespace vkh {
 class VkManager;
 
@@ -26,7 +28,7 @@ class ImageManager {
     vkl_res::AllocatedImage* add_texture_from_data(const std::string& texture_name, void* data, VkExtent3D size);
     vkl_res::AllocatedImage* add_texture_from_file(const std::string& texture_name, const std::string& file_path);
     vkl_res::AllocatedImage* get_texture(const std::string& texture_name);
-    // TODO: delete texture
+    void delete_texture(const std::string& texture_name);
 
   private:
     vkl_res::ImageBufferAllocator* allocator;

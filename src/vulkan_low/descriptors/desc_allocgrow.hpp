@@ -10,11 +10,13 @@
 
 #include <vulkan/vulkan.h>
 
+#include <common/refcount.hpp>
+
 namespace vkl_desc {
 /**
  * @struct DescriptorAllocatorGrowable
  * @brief A growable allocator with multiple pools.
- * @todo This should feature RAII.
+ * @todo Update docs here.
  */
 struct DescriptorAllocatorGrowable {
     struct PoolSizeRatio {
@@ -22,20 +24,35 @@ struct DescriptorAllocatorGrowable {
         float ratio;
     };
 
+    DescriptorAllocatorGrowable() : sets_per_pool(0), device_handle(VK_NULL_HANDLE), ratios({}) {};
+    DescriptorAllocatorGrowable(VkDevice device, uint32_t initial_sets, std::span<PoolSizeRatio> pool_ratios);
+    DescriptorAllocatorGrowable(const DescriptorAllocatorGrowable& other) = delete;
+    DescriptorAllocatorGrowable(DescriptorAllocatorGrowable&& other) noexcept;
+    DescriptorAllocatorGrowable& operator=(DescriptorAllocatorGrowable other) {
+        std::swap(device_handle, other.device_handle);
+        full_pools.swap(other.full_pools);
+        available_pools.swap(other.available_pools);
+        ratios.swap(other.ratios);
+        sets_per_pool = other.sets_per_pool;
+        return *this;
+    }
+    ~DescriptorAllocatorGrowable();
+
     void init(VkDevice device, uint32_t initial_sets, std::span<PoolSizeRatio> pool_ratios);
-    void clear_pools(VkDevice device);
-    void destroy_pools(VkDevice device);
+    void clear_pools();
+    void destroy_pools();
 
-    VkDescriptorSet allocate(VkDevice device, VkDescriptorSetLayout layout);
-private:
-    VkDescriptorPool get_pool(VkDevice device);
-    VkDescriptorPool create_pool(VkDevice device, uint32_t set_count, std::span<PoolSizeRatio> pool_ratio);
+    VkDescriptorSet allocate(VkDescriptorSetLayout layout);
 
+  private:
+    VkDescriptorPool get_pool();
+    VkDescriptorPool create_pool(uint32_t set_count, std::span<PoolSizeRatio> pool_ratio);
+
+    VkDevice device_handle;
+    uint32_t sets_per_pool;
     std::vector<PoolSizeRatio> ratios;
     std::vector<VkDescriptorPool> full_pools;
     std::vector<VkDescriptorPool> available_pools;
-    uint32_t sets_per_pool;
 };
-}
+} // namespace vkl_desc
 #endif
-

@@ -1,12 +1,14 @@
 /**
-* @file
-* @author Spencer Banasik
-* @relates RefCounter
-*/
+ * @file
+ * @author Spencer Banasik
+ * @relates RefCounter
+ */
 #ifndef COM_REFCOUNTER_HPP
 #define COM_REFCOUNTER_HPP
 
+#include <atomic>
 #include <stdint.h>
+#include <utility>
 
 namespace com {
 /**
@@ -16,62 +18,35 @@ namespace com {
  * would be something similar to that in a shared pointer.
  */
 class RefCounter {
-public:
-
-    RefCounter()
-        : counter(new uint32_t) {
-        *counter = 1;
+  public:
+    RefCounter() : counter(new std::atomic<uint32_t>(1)) {}
+    ~RefCounter() { static_cast<void>(release()); }
+    RefCounter(const RefCounter& other) : counter(other.counter) {
+        if (counter)
+            counter->fetch_add(1, std::memory_order_relaxed);
     }
-    ~RefCounter() {
-        decrement_delete_counter();
-    }
-    RefCounter(const RefCounter& other)
-        : counter(other.counter) {
-        (*counter)++;
-    }
-    RefCounter& operator=(const RefCounter& other) {
-        if (this == &other)
-            return *this;
-
-        decrement_delete_counter();
-        counter = other.counter;
-        (*counter)++;
-        return *this;
-    }
-    RefCounter(RefCounter&& other) noexcept
-        : counter(other.counter) {
-        other.counter = nullptr;
-    }
-    RefCounter& operator=(RefCounter&& other) noexcept {
-        decrement_delete_counter();
-        counter = other.counter;
-        other.counter = nullptr;
+    RefCounter(RefCounter&& other) noexcept : counter(std::exchange(other.counter, nullptr)) {}
+    RefCounter& operator=(RefCounter other) {
+        std::swap(counter, other.counter);
         return *this;
     }
 
     /**
-     * @brief Returns whether it is safe to delete associated resource.
+     * @brief Drops the reference to the counter.
      * @author Spencer Banasik
-     * @returns A boolean on if there is only one reference or not.
+     * @returns True if this was the last reference to the counter.
      */
-    bool can_delete_resources() const {
-        if (counter != nullptr && *counter == 1) // If counter is null somehow, it means resources were moved.
-            return true;
-        return false;
+    [[nodiscard]] bool release() noexcept {
+        auto* old_ref = std::exchange(counter, nullptr); // Drop the reference
+
+        if (!old_ref || old_ref->fetch_sub(1, std::memory_order_acq_rel) != 1) // Decrement counter
+            return false;
+        delete old_ref; // Release memory
+        return true;
     }
 
-private:
-    void decrement_delete_counter() {
-        if (counter == nullptr)
-            return;
-        (*counter)--;
-        if (*counter == 0)
-            delete counter;
-    }
-
-    uint32_t* counter;
+  private:
+    std::atomic<uint32_t>* counter;
 };
-}
+} // namespace com
 #endif
-
-

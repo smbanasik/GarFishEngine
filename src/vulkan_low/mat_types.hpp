@@ -1,8 +1,8 @@
 /**
-* @file
-* @brief Contains lower level material types
-* @author Spencer Banasik
-*/
+ * @file
+ * @brief Contains lower level material types
+ * @author Spencer Banasik
+ */
 #ifndef VKL_MAT_TYPES_HPP
 #define VKL_MAT_TYPES_HPP
 
@@ -30,12 +30,12 @@ struct MaterialPipeline {
  * @brief The data required to create a material
  * @details Contains a pointer to a pipeline (held by a base material),
  * a descriptor set for providing resources to the shader (like textures),
- * and a pass type.
+ * and a pass type. Trivially copyable.
  */
 struct MaterialInstance {
     MaterialPipeline* pipeline;
     VkDescriptorSet material_set;
     MaterialPass pass_type;
 };
-}
+} // namespace vkl
 #endif

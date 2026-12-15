@@ -1,47 +1,36 @@
-// Spencer Banasik
-// Created: 12/29/2024
-// Last Modified: 12/29/2024
-#include <vulkan_high/asset_loaders/gltf.hpp>
+#include <vulkan_high/asset_loaders/gltf_loader.hpp>
 
 #include <iostream>
-#include <stdint.h>
-#include <string>
-#include <unordered_map>
-#include <vector>
 
-#define STB_IMAGE_IMPLEMENTATION
-#include <fastgltf/core.hpp>
-#include <fastgltf/glm_element_traits.hpp>
-#include <fastgltf/tools.hpp>
-#include <glm/glm.hpp>
-#include <stb_image.h>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/transform.hpp>
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
 
-#include <garfish/vulkan.hpp>
+#include <garfish/scenes/scene.hpp>
+#include <vulkan_high/asset_loaders/asset_group.hpp>
 #include <vulkan_high/materials/mat_metrough.hpp>
 #include <vulkan_high/mesh_upload.hpp>
-#include <vulkan_low/graphics_context/imgbuf_alloc.hpp>
-#include <vulkan_low/initializers.hpp>
-#include <vulkan_low/types.hpp>
+#include <vulkan_high/renderables/meshnode.hpp>
+#include <vulkan_high/renderables/node.hpp>
 
-std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gltf(
-    gs::GraphicsContext& graphics_context, gs::AssetManagers& asset_managers, std::string_view file_path) {
+std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::GraphicsContext& graphics_context,
+                                                                      gs::AssetManagers& asset_managers,
+                                                                      scenes::Scene::SceneInfo scene_info) {
+    std::cout << "| INFO: loading GLTF: " << scene_info.file_path << "\n";
 
-    std::cout << "| INFO: loading GLTF: " << file_path << "\n";
-
-    std::shared_ptr<LoadedGLTF> scene = std::make_shared<LoadedGLTF>();
-    scene->device = graphics_context.core.device;
-    LoadedGLTF& file = *scene.get();
+    std::shared_ptr<scenes::Scene> scene = std::make_shared<scenes::Scene>();
+    scene->scene_info = scene_info;
+    AssetGroup* assets = &scene->assets;
     constexpr auto gltf_options = fastgltf::Options::DontRequireValidAssetMember | fastgltf::Options::AllowDouble
                                 | fastgltf::Options::LoadGLBBuffers | fastgltf::Options::LoadExternalBuffers;
 
     fastgltf::Asset gltf;
     fastgltf::Parser parser{};
-    std::filesystem::path path = file_path;
+    std::filesystem::path path = scene_info.file_path;
 
-    auto data = fastgltf::GltfDataBuffer::FromPath(file_path);
+    auto data = fastgltf::GltfDataBuffer::FromPath(scene_info.file_path);
     auto type = fastgltf::determineGltfFileType(data.get());
 
     if (type == fastgltf::GltfType::glTF) {
@@ -70,7 +59,10 @@ std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gl
            {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 3},
            {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1}};
 
-    file.descriptor_pool.init(graphics_context.core.device, gltf.materials.size(), sizes);
+    assets->descriptor_pool_handle = loader::create_descriptor_pool_handle_name(scene_info.name);
+    vkl_desc::DescriptorAllocatorGrowable scene_desc
+        = vkl_desc::DescriptorAllocatorGrowable(graphics_context.core.device, gltf.materials.size(), sizes);
+    asset_managers.descriptor_pool_manager.add_item(assets->descriptor_pool_handle, scene_desc);
 
     for (fastgltf::Sampler& sampler : gltf.samplers) {
 
@@ -84,37 +76,44 @@ std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gl
         VkSampler new_sampler;
         vkCreateSampler(graphics_context.core.device, &sampl, nullptr, &new_sampler);
 
-        file.samplers.push_back(new_sampler);
+        assets->samplers.push_back(new_sampler);
     }
 
     std::vector<std::shared_ptr<vkh_render::Node>> nodes;
-    std::vector<std::shared_ptr<vkh_render::MeshAsset>> meshes;
-    std::vector<std::shared_ptr<vkh_render::GLTFMaterial>> materials;
+    std::vector<vkh_render::MeshAsset*> meshes;
+    std::vector<vkl::MaterialInstance*> materials;
     std::vector<vkl_res::AllocatedImage> images;
 
     for (fastgltf::Image& image : gltf.images) {
-        std::optional<vkl_res::AllocatedImage> img = load_image(&graphics_context.gpu_allocator, gltf, image);
+        std::optional<vkl_res::AllocatedImage> img = load_image(graphics_context.gpu_allocator, gltf, image);
 
         if (img.has_value()) {
             images.push_back(*img);
-            file.images[image.name.c_str()] = *img;
+            assets->image_handles.push_back(
+                loader::create_image_handle_name(scene_info.name, assets->image_handles.size()));
+            asset_managers.image_manager.add_texture(assets->image_handles.back(), *img);
         } else {
             images.push_back(*asset_managers.default_data.error_checkerboard);
             std::cout << "gltf failed to load texture " << image.name << std::endl;
         }
     }
 
-    file.material_data_buffer = graphics_context.gpu_allocator.create_buffer(
+    assets->buffer_handle = loader::create_buffer_handle_name(scene_info.name);
+    vkl_res::AllocatedBuffer buffer = graphics_context.gpu_allocator.create_buffer(
         sizeof(vkh_mat::GLTFMetallic_Roughness::MaterialConstants) * gltf.materials.size(),
         VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU);
+    auto* buff_pointer = asset_managers.buffer_manager.add_item(assets->buffer_handle, buffer);
     int data_index = 0;
     vkh_mat::GLTFMetallic_Roughness::MaterialConstants* scene_material_constants
-        = (vkh_mat::GLTFMetallic_Roughness::MaterialConstants*)file.material_data_buffer.info.pMappedData;
+        = (vkh_mat::GLTFMetallic_Roughness::MaterialConstants*)buff_pointer->info.pMappedData;
 
     for (fastgltf::Material& mat : gltf.materials) {
-        std::shared_ptr<vkh_render::GLTFMaterial> new_mat = std::make_shared<vkh_render::GLTFMaterial>();
-        materials.push_back(new_mat);
-        file.materials[mat.name.c_str()] = new_mat;
+        vkl::MaterialInstance new_mat;
+        assets->material_instance_handles.push_back(
+            loader::create_material_instance_handle_name(scene_info.name, assets->material_instance_handles.size()));
+        vkl::MaterialInstance* mat_ptr
+            = asset_managers.mat_manager.add_material_instance(assets->material_instance_handles.back(), new_mat);
+        materials.push_back(mat_ptr);
 
         vkh_mat::GLTFMetallic_Roughness::MaterialConstants constants;
         constants.color_factors.x = mat.pbrData.baseColorFactor[0];
@@ -137,29 +136,30 @@ std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gl
         material_resources.metal_rough_image = *asset_managers.default_data.white;
         material_resources.metal_rough_sampler = asset_managers.default_data.default_sampler_linear;
 
-        material_resources.data_buffer = file.material_data_buffer.buffer;
+        material_resources.data_buffer = asset_managers.buffer_manager.get_item(assets->buffer_handle)->buffer;
         material_resources.data_buffer_offset = data_index * sizeof(vkh_mat::GLTFMetallic_Roughness::MaterialConstants);
         if (mat.pbrData.baseColorTexture.has_value()) {
             size_t img = gltf.textures[mat.pbrData.baseColorTexture.value().textureIndex].imageIndex.value();
             size_t sampler = gltf.textures[mat.pbrData.baseColorTexture.value().textureIndex].samplerIndex.value();
 
             material_resources.color_image = images[img];
-            material_resources.color_sampler = file.samplers[sampler];
+            material_resources.color_sampler = assets->samplers[sampler];
         }
-        new_mat->data
+        *mat_ptr
             = asset_managers.mat_manager.get_material("metal_mat")
-                  ->write_material(graphics_context.core.device, passType, material_resources, file.descriptor_pool);
-
+                  ->write_material(graphics_context.core.device, passType, material_resources,
+                                   *asset_managers.descriptor_pool_manager.get_item(assets->descriptor_pool_handle));
         data_index++;
     }
     std::vector<uint32_t> indices;
     std::vector<vkl::Vertex> vertices;
 
     for (fastgltf::Mesh& mesh : gltf.meshes) {
-        std::shared_ptr<vkh_render::MeshAsset> newmesh = std::make_shared<vkh_render::MeshAsset>();
-        meshes.push_back(newmesh);
-        file.meshes[mesh.name.c_str()] = newmesh;
-        newmesh->name = mesh.name;
+        vkh_render::MeshAsset new_mesh = vkh_render::MeshAsset();
+        assets->mesh_handles.push_back(loader::create_mesh_handle_name(scene_info.name, assets->mesh_handles.size()));
+        vkh_render::MeshAsset* new_mesh_ptr
+            = asset_managers.mesh_manager.add_item(assets->mesh_handles.back(), new_mesh);
+        new_mesh_ptr->name = mesh.name;
 
         indices.clear();
         vertices.clear();
@@ -226,9 +226,10 @@ std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gl
             newSurface.bounds.extents = (maxpos - minpos) / 2.f;
             newSurface.bounds.sphereRadius = glm::length(newSurface.bounds.extents);
 
-            newmesh->surfaces.push_back(newSurface);
+            new_mesh_ptr->surfaces.push_back(newSurface);
         }
-        newmesh->mesh_buffers = gs::upload_mesh(graphics_context, indices, vertices);
+        new_mesh_ptr->mesh_buffers = gs::upload_mesh(graphics_context, indices, vertices);
+        meshes.push_back(new_mesh_ptr);
     }
     for (fastgltf::Node& node : gltf.nodes) {
         std::shared_ptr<vkh_render::Node> newNode;
@@ -240,7 +241,7 @@ std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gl
         }
 
         nodes.push_back(newNode);
-        file.nodes[node.name.c_str()];
+        scene->nodes[node.name.c_str()] = newNode;
 
         std::visit(fastgltf::visitor{[&](fastgltf::math::fmat4x4 matrix) {
                                          memcpy(&newNode->local_transform, matrix.data(), sizeof(matrix));
@@ -273,14 +274,13 @@ std::optional<std::shared_ptr<gf::vk_loader::LoadedGLTF>> gf::vk_loader::load_gl
 
     for (auto& node : nodes) {
         if (node->parent.lock() == nullptr) {
-            file.top_nodes.push_back(node);
+            scene->top_nodes.push_back(node);
             node->refresh_transform(glm::mat4{1.f});
         }
     }
     return scene;
 }
-
-VkFilter gf::vk_loader::extract_filter(fastgltf::Filter filter) {
+VkFilter loader::gltf::extract_filter(fastgltf::Filter filter) {
     switch (filter) {
         case fastgltf::Filter::Nearest:
         case fastgltf::Filter::NearestMipMapNearest:
@@ -294,7 +294,7 @@ VkFilter gf::vk_loader::extract_filter(fastgltf::Filter filter) {
             return VK_FILTER_LINEAR;
     }
 }
-VkSamplerMipmapMode gf::vk_loader::extract_mipmap_mode(fastgltf::Filter filter) {
+VkSamplerMipmapMode loader::gltf::extract_mipmap_mode(fastgltf::Filter filter) {
     switch (filter) {
         case fastgltf::Filter::NearestMipMapNearest:
         case fastgltf::Filter::LinearMipMapNearest:
@@ -306,25 +306,9 @@ VkSamplerMipmapMode gf::vk_loader::extract_mipmap_mode(fastgltf::Filter filter) 
     }
 }
 
-void gf::vk_loader::LoadedGLTF::draw(const glm::mat4& top_matrix, vkl::DrawContext& ctx) {
-    for (auto& n : top_nodes) {
-        n->draw(top_matrix, ctx);
-    }
-}
-void gf::vk_loader::LoadedGLTF::clear_all() {
-
-    descriptor_pool.destroy_pools(device);
-
-    meshes.clear();
-    images.clear();
-
-    for (auto& sampler : samplers) {
-        vkDestroySampler(device, sampler, nullptr);
-    }
-}
-std::optional<vkl_res::AllocatedImage> gf::vk_loader::load_image(vkl_res::ImageBufferAllocator* allocator,
-                                                                 fastgltf::Asset& asset, fastgltf::Image& image) {
-    vkl_res::AllocatedImage newImage(*allocator);
+std::optional<vkl_res::AllocatedImage> loader::gltf::load_image(vkl_res::ImageBufferAllocator& allocator,
+                                                                fastgltf::Asset& asset, fastgltf::Image& image) {
+    vkl_res::AllocatedImage newImage;
 
     int width, height, nrChannels;
 
@@ -343,8 +327,8 @@ std::optional<vkl_res::AllocatedImage> gf::vk_loader::load_image(vkl_res::ImageB
                            imagesize.height = height;
                            imagesize.depth = 1;
 
-                           newImage = allocator->create_image(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM,
-                                                              VK_IMAGE_USAGE_SAMPLED_BIT, false);
+                           newImage = allocator.create_image(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM,
+                                                             VK_IMAGE_USAGE_SAMPLED_BIT, false);
 
                            stbi_image_free(data);
                        }
@@ -359,8 +343,8 @@ std::optional<vkl_res::AllocatedImage> gf::vk_loader::load_image(vkl_res::ImageB
                            imagesize.height = height;
                            imagesize.depth = 1;
 
-                           newImage = allocator->create_image(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM,
-                                                              VK_IMAGE_USAGE_SAMPLED_BIT, false);
+                           newImage = allocator.create_image(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM,
+                                                             VK_IMAGE_USAGE_SAMPLED_BIT, false);
 
                            stbi_image_free(data);
                        }
@@ -384,8 +368,8 @@ std::optional<vkl_res::AllocatedImage> gf::vk_loader::load_image(vkl_res::ImageB
                                               imagesize.depth = 1;
 
                                               newImage
-                                                  = allocator->create_image(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM,
-                                                                            VK_IMAGE_USAGE_SAMPLED_BIT, false);
+                                                  = allocator.create_image(data, imagesize, VK_FORMAT_R8G8B8A8_UNORM,
+                                                                           VK_IMAGE_USAGE_SAMPLED_BIT, false);
 
                                               stbi_image_free(data);
                                           }

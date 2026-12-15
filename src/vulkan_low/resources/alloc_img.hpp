@@ -7,8 +7,8 @@
 
 #include <utility>
 
-#include <vulkan/vulkan.h>
 #include <vk_mem_alloc.h>
+#include <vulkan/vulkan.h>
 
 #include <common/refcount.hpp>
 
@@ -34,51 +34,27 @@ struct AllocatedImage {
     const ImageBufferAllocator* allocator;
 
     AllocatedImage()
-        : image(nullptr),
-        image_view(nullptr),
-        allocation(nullptr),
-        image_size(),
-        image_format(),
-        counter(),
-        allocator(nullptr) {}
+        : image(nullptr), image_view(nullptr), allocation(nullptr), image_size(), image_format(), counter(),
+          allocator(nullptr) {}
     AllocatedImage(const ImageBufferAllocator& allocator)
-        : image(nullptr),
-        image_view(nullptr),
-        allocation(nullptr),
-        image_size(),
-        image_format(),
-        counter(),
-        allocator(&allocator) {}
+        : image(nullptr), image_view(nullptr), allocation(nullptr), image_size(), image_format(), counter(),
+          allocator(&allocator) {}
     AllocatedImage(const AllocatedImage& other);
     AllocatedImage(AllocatedImage&& other) noexcept;
-    AllocatedImage& operator=(const AllocatedImage& other) {
-        if (this == &other)
-            return *this;
-        image = other.image;
-        image_view = other.image_view;
-        allocation = other.allocation;
-        image_size = other.image_size;
-        image_format = other.image_format;
-        counter = other.counter;
-        allocator = other.allocator;
-        return *this;
+    void swap(AllocatedImage& other) noexcept {
+        std::swap(image, other.image);
+        std::swap(image_view, other.image_view);
+        std::swap(allocation, other.allocation);
+        std::swap(image_size, other.image_size);
+        std::swap(image_format, other.image_format);
+        std::swap(counter, other.counter);
+        std::swap(allocator, other.allocator);
     }
-    AllocatedImage& operator=(AllocatedImage&& other) noexcept {
-        if (this == &other)
-            return *this;
-        image = std::move(other.image);
-        image_view = std::move(other.image_view);
-        allocation = std::move(other.allocation);
-        image_size = std::move(other.image_size);
-        image_format = std::move(other.image_format);
-        counter = std::move(other.counter);
-        allocator = std::move(other.allocator);
-        other.image = nullptr;
-        other.image_view = nullptr;
-        other.allocation = nullptr;
+    AllocatedImage& operator=(AllocatedImage other) {
+        swap(other);
         return *this;
     }
     ~AllocatedImage();
 };
-}
+} // namespace vkl_res
 #endif
