@@ -13,10 +13,13 @@ struct AssetGroup {
     std::vector<std::string> mesh_handles;
     std::vector<std::string> image_handles;
     std::vector<std::string> material_instance_handles;
-    std::vector<VkSampler> samplers; // TODO: I'm just going to allow ownership over these for now.
+    std::vector<VkSampler>
+        samplers; // TODO: I'm just going to allow ownership over these for now. Should be in a manager
     std::string descriptor_pool_handle;
     std::string buffer_handle;
 };
+
+// TODO: functions below are temporary until handle generation with managers are in place
 
 inline std::string create_descriptor_pool_handle_name(const std::string& scene_name) {
     return scene_name + "_descriptor_pool";

@@ -8,7 +8,6 @@
 #include <glm/glm.hpp>
 #include <vk_mem_alloc.h>
 
-#include <vulkan_high/asset_loaders/gltf.hpp>
 #include <vulkan_high/materials/mat_img.hpp>
 #include <vulkan_high/mesh_upload.hpp>
 #include <vulkan_high/renderables/node_text.hpp>
