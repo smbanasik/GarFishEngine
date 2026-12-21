@@ -58,6 +58,8 @@ class FrameRenderer {
                        std::shared_ptr<vkh_render::Node>> temp_loaded_nodes; // TODO: asset manager
     std::unordered_map<std::string,
                        std::shared_ptr<scenes::Scene>> temp_loaded_scenes; // TODO: asset manager
+    glm::vec3 temp_transform{};
+    float temp_rot_speed{0.f};
     std::vector<vkl::ComputeEffect> temp_background_effects;
     int temp_current_background_effect{0};
     VkPipeline temp_gradient_pipeline;

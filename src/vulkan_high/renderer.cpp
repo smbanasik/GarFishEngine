@@ -124,8 +124,8 @@ void gs::Renderer::temp_init_debug_ui(gs::GraphicsContext& graphics_context, gf:
     gf::debug_ui::init_imgui(graphics_context, *this, wi_manager.get_window(&wi_context));
 }
 
-void gs::Renderer::temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context) {
-    gf::debug_ui::setup_imgui_frame(graphics_context, *this);
+void gs::Renderer::temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer) {
+    gf::debug_ui::setup_imgui_frame(graphics_context, *this, frame_renderer);
 }
 void gs::Renderer::temp_run_debug_ui_frame(VkCommandBuffer cmd, VkImageView image_view) {
 

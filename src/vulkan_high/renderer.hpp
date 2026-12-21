@@ -46,7 +46,7 @@ class Renderer {
 
     void temp_init_debug_ui(gs::GraphicsContext& graphics_context, gf::wi::WIManager& wi_manager,
                             gf::wi::WInputContext& wi_context);
-    void temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context);
+    void temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer);
     void temp_run_debug_ui_frame(VkCommandBuffer cmd, VkImageView image_view);
 
   private:

@@ -64,7 +64,7 @@ void gs::GraphicsSystem::draw_step(gf::wi::Extent2D dims) {
         renderer.resize_swapchain(graphics_context.core.device, dims);
     }
 
-    renderer.temp_setup_debug_ui_frame(graphics_context);
+    renderer.temp_setup_debug_ui_frame(graphics_context, frame_renderer);
 
     renderer.render_frame(graphics_context, frame_renderer, dims);
 

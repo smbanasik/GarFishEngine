@@ -10,7 +10,8 @@ namespace scenes {
 class SceneManager {
   public:
     // TODO: global scene data
-    // The global scene data is meant to provide information like desired background color and lighting angles.
+    // The global scene data is meant to provide information like desired background color and directional lighting
+    // angles. Will also be used for fog.
 
     // TODO: scene loader
     // The scene loader's job is to have contacts to the asset managers and graphics context

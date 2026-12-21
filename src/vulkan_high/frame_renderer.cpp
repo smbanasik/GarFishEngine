@@ -201,6 +201,8 @@ void gs::FrameRenderer::update_scene(GraphicsContext& graphics_context, gf::wi::
     main_draw_context.static_surfaces.clear();
 
     // TODO: temporary
+    temp_loaded_scenes["structure"]->rotate(temp_rot_speed, {0.f, 1.f, 0.f});
+    temp_loaded_scenes["structure"]->translate(temp_transform);
     temp_loaded_scenes["structure"]->draw(glm::mat4{1.f}, main_draw_context);
     temp_loaded_nodes["hello_text"]->draw(glm::mat4{1.f}, main_draw_context);
 
