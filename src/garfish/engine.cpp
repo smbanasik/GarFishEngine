@@ -38,7 +38,8 @@ gf::Engine* gf::Engine::loaded_engine = nullptr;
 gf::Engine::Engine()
     : logger(), path_finder(com::PathFinder::executable_dir()), wi_manager(),
       wi_context(wi_manager.create_window(gf::wi::WindowType::WINDOWED, window_dims, title)),
-      graphics_system(path_finder, wi_manager, wi_context) {
+      graphics_system(path_finder, wi_manager, wi_context),
+      scene_system(&graphics_system.graphics_context, &graphics_system.asset_managers) {
 
     assert(loaded_engine == nullptr);
     loaded_engine = this;
@@ -66,8 +67,11 @@ gf::Engine::Engine()
     wi_context.mouse.enable_raw_mouse();
     wi_context.mouse.set_callback_mouse_movement(Camera::glfw_camera_mouse);
 
-    if (graphics_system.is_initialized())
+    if (graphics_system.is_initialized()) {
         graphics_system.set_should_render(true);
+        // TODO: load structure scene.
+        // Hm. How does the debug_ui modify this?
+    }
 }
 
 gf::Engine::~Engine() {
@@ -84,15 +88,22 @@ void gf::Engine::run() {
 
         auto start = std::chrono::system_clock::now();
 
-        // Poll events
         glfwPollEvents();
         should_kill_game = wi_context.window.should_window_close();
 
+        // TODO: should graphics system own this, or should the engine?
         if (graphics_system.get_should_render() == false) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             continue;
         }
 
+        // TODO: imgui setup frame should be here. Frontend needs to live in Engine.
+
+        // TODO: update scenes here, scene manager should provide this?
+
+        // TODO: need to submit a list of scenes to draw, alongside gpu scene data.
+        // TODO: graphics system needs render settings, put render_scale there, and if we should even render the
+        // debug_ui.
         graphics_system.draw_step(wi_context.window.get_window_dims());
     }
 }

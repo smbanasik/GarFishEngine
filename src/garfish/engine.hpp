@@ -7,11 +7,11 @@
 #ifndef GF_ENGINE_HPP
 #define GF_ENGINE_HPP
 
-#include <array>
 #include <stdint.h>
 #include <string>
 
 #include <common/logger.hpp>
+#include <garfish/scenes/scene_manager.hpp>
 #include <vulkan_high/graphics_system.hpp>
 #include <window_input/wi_manager.hpp>
 
@@ -70,6 +70,7 @@ class Engine {
     wi::WIManager wi_manager;
     wi::WInputContext wi_context;
     gs::GraphicsSystem graphics_system;
+    scenes::SceneManager scene_system;
     // ------------------
 
     // TODO: scene manager

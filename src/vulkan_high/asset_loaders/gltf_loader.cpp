@@ -17,7 +17,7 @@
 
 std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::GraphicsContext& graphics_context,
                                                                       gs::AssetManagers& asset_managers,
-                                                                      scenes::Scene::SceneInfo scene_info) {
+                                                                      const scenes::Scene::SceneInfo& scene_info) {
     std::cout << "| INFO: loading GLTF: " << scene_info.file_path << "\n";
 
     std::shared_ptr<scenes::Scene> scene = std::make_shared<scenes::Scene>();
