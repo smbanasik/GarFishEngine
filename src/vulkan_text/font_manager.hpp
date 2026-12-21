@@ -12,10 +12,10 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
-#include <vulkan_low/resources/alloc_img.hpp>
-#include <vulkan_low/descriptors/desc_allocgrow.hpp>
-#include <vulkan_low/graphics_context/imgbuf_alloc.hpp>
-#include <vulkan_low/mat_types.hpp>
+#include <vulkan_core/resources/alloc_img.hpp>
+#include <vulkan_core/descriptors/desc_allocgrow.hpp>
+#include <vulkan_core/graphics_context/imgbuf_alloc.hpp>
+#include <vulkan_core/mat_types.hpp>
 
 #include <vulkan_text/font_data.hpp>
 #include <vulkan_text/font_image.hpp>
@@ -23,11 +23,11 @@
 struct FT_LibraryRec_;
 typedef struct FT_LibraryRec_* FT_Library;
 
-namespace vkl_core {
+namespace vkc {
 class VKCore;
 class VMAAllocWrapper;
-} // namespace vkl_core
-namespace vkl_frames {
+} // namespace vkc
+namespace vkc::frames {
 class ImmediateFrame;
 }
 
@@ -47,7 +47,7 @@ struct Font {
  */
 class FontManager {
   public:
-    FontManager(vkl_res::ImageBufferAllocator& allocator)
+    FontManager(vkc::ImageBufferAllocator& allocator)
         : font_textures(), font_spacings(), image_allocator(&allocator) {};
     FontManager(const FontManager& other) = delete;
     FontManager(FontManager&& other) noexcept;
@@ -72,7 +72,7 @@ class FontManager {
   private:
     std::unordered_map<std::string, vkh_font_image::FontImage> font_textures;
     std::unordered_map<std::string, vkh_font_data::FontData> font_spacings;
-    vkl_res::ImageBufferAllocator* image_allocator;
+    vkc::ImageBufferAllocator* image_allocator;
 };
 
 } // namespace vkh_font_manager

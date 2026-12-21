@@ -9,7 +9,6 @@
 #include <window_input/wi_types.hpp>
 #include <window_input/wi_manager.hpp>
 
-namespace gf {
 std::vector<GLFWmonitor*> wi::WindowContext::query_monitors() {
     int count = 0;
     std::vector<GLFWmonitor*> monitors;
@@ -52,7 +51,7 @@ void wi::WindowContext::callback_size(GLFWwindow* window, int width, int height)
     context->window.call_resize();
 }
 
-GLFWwindow* wi::WindowContext::create_window(gf::wi::WindowType type, wi::Extent2D window_dims, std::string window_title, GLFWmonitor* monitor) {
+GLFWwindow* wi::WindowContext::create_window(wi::WindowType type, wi::Extent2D window_dims, std::string window_title, GLFWmonitor* monitor) {
     GLFWwindow* window = nullptr;
 
     switch (type) {
@@ -99,6 +98,4 @@ GLFWwindow* wi::WindowContext::helper_create_window_borderless(wi::Extent2D wind
 void wi::WindowContext::call_resize() {
     if (callback_window_resize)
         callback_window_resize(static_cast<wi::WInputContext*>(glfwGetWindowUserPointer(window)));
-}
-
 }

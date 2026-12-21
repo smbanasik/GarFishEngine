@@ -17,7 +17,6 @@
 
 #include <window_input/wi_types.hpp>
 
-namespace gf {
 namespace wi {
 class WIManager;
 class WInputContext;
@@ -34,8 +33,8 @@ class WInputContext;
 */
 class WindowContext {
 public:
-    friend class gf::wi::WIManager;
-    friend class gf::wi::WInputContext;
+    friend class wi::WIManager;
+    friend class wi::WInputContext;
     /**
     * @biref @b UNIMPLEMENTED Queries glfw for available monitors
     * @author Spencer Banasik
@@ -205,7 +204,6 @@ private:
     std::function<void(WInputContext* wi_context)> callback_window_resize;
 
 };
-}
 }
 #endif
 

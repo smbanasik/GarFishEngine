@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include <vulkan_low/types.hpp>
+#include <vulkan_core/types.hpp>
 
 namespace vk_text {
 
@@ -12,7 +12,7 @@ namespace vk_text {
  * @brief Abstraction of MaterialInstance
  */
 struct TextMaterial {
-    vkl::MaterialInstance data;
+    vkc::MaterialInstance data;
 };
 
 /**
@@ -25,7 +25,7 @@ struct Word {
     uint32_t start_idx;
     uint32_t count;
     std::shared_ptr<TextMaterial> material;
-    vkl::Bounds bounds; // TODO: determine if we need this right now
+    vkc::Bounds bounds; // TODO: determine if we need this right now
 };
 
 /**
@@ -39,7 +39,7 @@ struct Word {
 struct TextAsset {
     std::string name;
     std::vector<Word> surfaces;
-    vkl::GPUMeshBuffers mesh_buffers;
+    vkc::GPUMeshBuffers mesh_buffers;
 };
 
 }

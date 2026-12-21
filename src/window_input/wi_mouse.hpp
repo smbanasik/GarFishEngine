@@ -12,7 +12,6 @@
 
 struct GLFWwindow;
 
-namespace gf {
 namespace wi {
 class WIManager;
 class WInputContext;
@@ -26,7 +25,7 @@ class WInputContext;
 * @pre The glfw library must be initialized.
 */
 class MouseContext {
-    friend class gf::wi::WIManager;
+    friend class wi::WIManager;
 public:
 
     /**
@@ -121,7 +120,6 @@ private:
     std::function<void(WInputContext* wi_context)> callback_mouse_move;
     GLFWwindow* window_handle = nullptr;
 };
-}
 }
 
 #endif

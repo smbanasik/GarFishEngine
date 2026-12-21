@@ -34,20 +34,20 @@ std::vector<uint32_t> vk_text::generate_text_indices(const std::size_t text_leng
     }
     return indices;
 };
-std::vector<vkl::Vertex> vk_text::generate_text_vertices(
+std::vector<vkc::Vertex> vk_text::generate_text_vertices(
     const std::string& text,
                                                 const vkh_font_manager::Font& font_info) {
-    std::vector<vkl::Vertex> vertices;
+    std::vector<vkc::Vertex> vertices;
 
     vertices.resize(text.length() * 4);
 
-    vkl::Vertex* vert_data = vertices.data();
+    vkc::Vertex* vert_data = vertices.data();
 
     float start_x = 0;
     float start_y = 0;
     for (int i = 0; i < text.length(); i++) {
 
-        std::span<vkl::Vertex, 4> quad(vert_data, 4);
+        std::span<vkc::Vertex, 4> quad(vert_data, 4);
         std::size_t char_num = static_cast<size_t>(static_cast<unsigned char>(text[i]));
         vkh_font_data::Character* character = &font_info.font_data->chars[char_num];
 
@@ -82,7 +82,7 @@ std::vector<vkl::Vertex> vk_text::generate_text_vertices(
 
 // 0 1
 // 3 2
-void vk_text::populate_text_quad_texture(std::span<vkl::Vertex, 4> quad,
+void vk_text::populate_text_quad_texture(std::span<vkc::Vertex, 4> quad,
                                 const vkh_font_data::Character& character,
                                 const vkh_font_image::FontImage& texture) {
     // We assume the font is a 1 dimensional array of characters. Therefore,

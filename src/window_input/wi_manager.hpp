@@ -18,11 +18,10 @@
 #include <window_input/wi_mouse.hpp>
 #include <window_input/wi_keys.hpp>
 
-namespace vkl_core{
+namespace vkc{
 class VKCore;
 }
 
-namespace gf {
 namespace wi {
 /**
 * @class WInputContext
@@ -36,7 +35,7 @@ namespace wi {
 */
 class WInputContext {
 public:
-    friend gf::wi::WIManager;
+    friend wi::WIManager;
     WindowContext window;
     MouseContext mouse;
     KeyContext key;
@@ -126,7 +125,7 @@ public:
     * @param [in, out] vk_context A pointer to the VKCore.
     * @returns An initialized WInputContext.
     */
-    void create_surface(WInputContext* gl_context, vkl_core::VKCore* vk_context);
+    void create_surface(WInputContext* gl_context, vkc::VKCore* vk_context);
 
     /**
     * @brief Check if the GLManager has been initialized
@@ -149,6 +148,5 @@ private:
 
     bool is_init = false;
 };
-}
 }
 #endif

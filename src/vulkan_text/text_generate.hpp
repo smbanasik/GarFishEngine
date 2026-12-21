@@ -13,7 +13,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
-#include<vulkan_low/types.hpp>
+#include<vulkan_core/types.hpp>
 #include<vulkan_text/font_manager.hpp>
 
 namespace vk_text {
@@ -23,7 +23,7 @@ namespace vk_text {
  * @brief A bundle that contains the vertices and indices needed as input for the upload_mesh function.
  */
 struct MeshBufferData {
-    std::vector<vkl::Vertex> vertices;
+    std::vector<vkc::Vertex> vertices;
     std::vector<uint32_t> indices;
 };
 
@@ -52,7 +52,7 @@ std::vector<uint32_t> generate_text_indices(const size_t text_length);
  * @param [in] font_info Information obtained from the FontManager
  * @returns Populated vertex and index buffers courtesy of a MeshBufferData struct
  */
-std::vector<vkl::Vertex> generate_text_vertices(const std::string& text,
+std::vector<vkc::Vertex> generate_text_vertices(const std::string& text,
                                                 const vkh_font_manager::Font& font_info);
 
 /**
@@ -60,7 +60,7 @@ std::vector<vkl::Vertex> generate_text_vertices(const std::string& text,
  * @author Spencer Banasik
  * @param [in, out] quad 4 vertices whose normals are to be mutated
  */
-inline void populate_text_quad_normal(std::span<vkl::Vertex, 4> quad) {
+inline void populate_text_quad_normal(std::span<vkc::Vertex, 4> quad) {
     quad[0].normal = {0, 0, 1};
     quad[1].normal = {0, 0, 1};
     quad[2].normal = {0, 0, 1};
@@ -72,7 +72,7 @@ inline void populate_text_quad_normal(std::span<vkl::Vertex, 4> quad) {
  * @author Spencer Banasik
  * @param [in, out] quad 4 vertices whose colors are to be mutated
  */
-inline void populate_text_quad_color(std::span<vkl::Vertex, 4> quad) {
+inline void populate_text_quad_color(std::span<vkc::Vertex, 4> quad) {
     quad[0].color = {1, 1, 1, 1};
     quad[1].color = {1, 1, 1, 1};
     quad[2].color = {1, 1, 1, 1};
@@ -88,7 +88,7 @@ inline void populate_text_quad_color(std::span<vkl::Vertex, 4> quad) {
  * @param [in] character The character which is used to get the texture
  * @param [in] texture The texture image from the font
  */
-void populate_text_quad_texture(std::span<vkl::Vertex, 4> quad,
+void populate_text_quad_texture(std::span<vkc::Vertex, 4> quad,
                                 const vkh_font_data::Character& character,
                                 const vkh_font_image::FontImage& texture);
 

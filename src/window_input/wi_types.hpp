@@ -8,7 +8,6 @@
 
 #include <stdint.h>
 
-namespace gf {
 namespace wi {
 
 /**
@@ -66,6 +65,5 @@ struct Key {
     int modifiers;
 };
 
-}
 }
 #endif

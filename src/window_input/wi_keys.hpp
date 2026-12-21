@@ -12,7 +12,6 @@
 
 struct GLFWwindow;
 
-namespace gf {
 namespace wi {
 class WIManager;
 class WInputContext;
@@ -24,7 +23,7 @@ struct Key;
 * 
 */
 class KeyContext {
-    friend class gf::wi::WIManager;
+    friend class wi::WIManager;
 public:
 
     KeyContext(GLFWwindow* window);
@@ -113,6 +112,5 @@ private:
     std::wstring char_buffer;
 
 };
-}
 }
 #endif
