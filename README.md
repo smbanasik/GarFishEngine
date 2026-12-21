@@ -56,12 +56,7 @@ Optional for Doxygen:
 - Included as a submodule
 
 ### ImGui
-- Head to the [ImGui github](https://github.com/ocornut/imgui), and download all of the .h and .cpp files on the main folder
-- Go to the backends folder and download:
-    - imgui_impl_glfw (.h/.cpp)
-	- imgui_impl_vulkan (.h/.cpp)
-- Create a folder called `imgui` in the `third_party` folder.
-- Place all of the files into the `imgui` folder.
+- Included as a submodule 
 
 ### GLM
 - Included as a submodule
