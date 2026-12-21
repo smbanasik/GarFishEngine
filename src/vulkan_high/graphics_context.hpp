@@ -4,6 +4,7 @@
 #include <common/delstack.hpp>
 #include <common/paths.hpp>
 #include <garfish/stats.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan_low/descriptors/desc_allocgrow.hpp>
 #include <vulkan_low/graphics_context/alloc.hpp>
 #include <vulkan_low/graphics_context/core.hpp>
@@ -20,7 +21,7 @@ struct GraphicsContext {
 
         // TODO: messy to put here.
         std::vector<vkl_desc::DescriptorAllocatorGrowable::PoolSizeRatio> sizes
-            = {{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1}};
+            = {{VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 0.75}, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 0.25}};
         global_descriptor_allocator.init(core.device, 10, sizes);
     };
     GraphicsContext(const GraphicsContext& other) = delete;

@@ -1,3 +1,4 @@
+#include "vulkan_high/asset_loaders/asset_group.hpp"
 #include <vulkan_high/frame_renderer.hpp>
 
 #include <chrono>
@@ -284,7 +285,7 @@ void gs::FrameRenderer::init_temp_data(GraphicsContext& graphics_context, AssetM
     temp_background_effects.push_back(sky);
 
     VkDevice dev = graphics_context.core.device;
-    graphics_context.global_deletion_stack.push_function([=]() {
+    graphics_context.global_deletion_stack.push_function([=, this]() {
         vkDestroyPipelineLayout(dev, temp_gradient_pipeline_layout, nullptr);
         vkDestroyPipeline(dev, gradient.pipeline, nullptr);
         vkDestroyPipeline(dev, sky.pipeline, nullptr);
@@ -295,9 +296,9 @@ void gs::FrameRenderer::init_temp_data(GraphicsContext& graphics_context, AssetM
 
     asset_managers.mat_manager.create_material<vkh_mat::MaterialImage>("font_mat");
 
-    vkh_font_manager::Font arial = asset_managers.font_manager.load_font(
-        "arial", graphics_context.path_finder.get_file_path("assets/arial.ttf").string());
-    vk_text::MeshBufferData text_mesh_data = vk_text::generate_text_squares("Hello world!", arial);
+    vkh_font_manager::Font libsans = asset_managers.font_manager.load_font(
+        "libsans", graphics_context.path_finder.get_file_path("assets/libsans.ttf").string());
+    vk_text::MeshBufferData text_mesh_data = vk_text::generate_text_squares("Hello world!", libsans);
 
     // Normalization for sake of test
     for (int i = 0; i < text_mesh_data.vertices.size(); i++) {
@@ -306,7 +307,7 @@ void gs::FrameRenderer::init_temp_data(GraphicsContext& graphics_context, AssetM
     }
 
     vkh_mat::MaterialImage::MaterialResources image_resources(graphics_context.gpu_allocator);
-    image_resources.color_image = *arial.font_image;
+    image_resources.color_image = *libsans.font_image;
     image_resources.color_sampler = asset_managers.default_data.default_sampler_nearest;
 
     temp_image_mat_data = asset_managers.mat_manager.get_material("font_mat")
@@ -348,4 +349,9 @@ void gs::FrameRenderer::run_temp_data(GraphicsContext& graphics_context, VkComma
                        sizeof(vkl::ComputePushConstants), &effect.data);
     vkCmdDispatch(cmd, std::ceil(draw_size.width / 16.0), std::ceil(draw_size.height / 16.0), 1);
 }
-void gs::FrameRenderer::destroy_temp_data(GraphicsContext& graphics_context) {}
+void gs::FrameRenderer::destroy_temp_data(GraphicsContext& graphics_context, AssetManagers& asset_managers) {
+
+    for (auto i : temp_loaded_scenes) {
+        loader::destroy_assets(asset_managers, i.second->assets, graphics_context);
+    }
+}

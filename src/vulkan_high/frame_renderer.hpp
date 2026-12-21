@@ -38,7 +38,7 @@ class FrameRenderer {
 
     void init_temp_data(GraphicsContext& graphics_context, AssetManagers& asset_managers);
     void run_temp_data(GraphicsContext& graphics_context, VkCommandBuffer cmd, VkExtent2D draw_size);
-    void destroy_temp_data(GraphicsContext& graphics_context);
+    void destroy_temp_data(GraphicsContext& graphics_context, AssetManagers& asset_managers);
 
     vkl_res::AllocatedImage draw_image;
     vkl_res::AllocatedImage depth_image;

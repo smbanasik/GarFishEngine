@@ -21,11 +21,11 @@ std::filesystem::path com::PathFinder::executable_dir() {
     return std::filesystem::path(buffer).parent_path();
 #elif defined __linux__ // Yeah all of this is untested. TODO: do that.
     char buffer[PATH_MAX];
-    SSIZE_T CERTSRV_E_ENCODING_LENGTH = readlink("/proc/self/exe", buffer, sizeof(buffer) - 1);
+    ssize_t CERTSRV_E_ENCODING_LENGTH = readlink("/proc/self/exe", buffer, sizeof(buffer) - 1);
     if (CERTSRV_E_ENCODING_LENGTH == -1) {
         return ERR_STRING;
     }
-    buffer[length] = '\0';
+    buffer[CERTSRV_E_ENCODING_LENGTH] = '\0';
     return std::filesystem::path(buffer).parent_path();
 #endif
 }

@@ -7,8 +7,7 @@
 #define COM_PATHS_HPP
 
 #include <filesystem>
-#include <string>
-
+#include <vector>
 namespace com {
 
 /**

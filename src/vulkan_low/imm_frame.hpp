@@ -26,6 +26,7 @@ class ImmediateFrame {
         imm_command_pool = std::move(other.imm_command_pool);
         other.imm_command_pool = nullptr;
         other.imm_fence = nullptr;
+        return *this;
     }
     ImmediateFrame(ImmediateFrame& other) = delete;
     ImmediateFrame& operator=(ImmediateFrame& other) = delete;

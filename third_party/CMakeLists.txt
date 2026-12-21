@@ -22,7 +22,7 @@ add_library(ft_lib INTERFACE)
 target_link_libraries(ft_lib INTERFACE freetype)
 
 add_library(imgui STATIC)
-target_include_directories(imgui PUBLIC  ${CMAKE_CURRENT_LIST_DIR}/imgui)
+target_include_directories(imgui PUBLIC ${CMAKE_CURRENT_LIST_DIR}/imgui ${CMAKE_CURRENT_LIST_DIR}/imgui/backends)
 target_sources(imgui PRIVATE
 imgui/imgui.cpp
 

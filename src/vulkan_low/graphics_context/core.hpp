@@ -57,6 +57,7 @@ class VKCore {
         other.debug_messenger = nullptr;
         other.graphics_queue = nullptr;
         other.graphics_queue_family = 0;
+        return *this;
     }
     VKCore(VKCore& other) = delete;
     VKCore& operator=(VKCore& other) = delete;

@@ -36,7 +36,7 @@
 gf::Engine* gf::Engine::loaded_engine = nullptr;
 
 gf::Engine::Engine()
-    : logger(), path_finder(std::filesystem::current_path().parent_path().parent_path()), wi_manager(),
+    : logger(), path_finder(com::PathFinder::executable_dir()), wi_manager(),
       wi_context(wi_manager.create_window(gf::wi::WindowType::WINDOWED, window_dims, title)),
       graphics_system(path_finder, wi_manager, wi_context) {
 

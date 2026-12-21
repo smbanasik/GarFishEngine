@@ -1,11 +1,11 @@
 /**
-* @file
-* @author Spencer Banasik
-*/
+ * @file
+ * @author Spencer Banasik
+ */
 #ifndef VKL_FRAMEDATA_HPP
 #define VKL_FRAMEDATA_HPP
-#include <stdint.h>
 #include <array>
+#include <stdint.h>
 
 #include <vulkan/vulkan.h>
 
@@ -18,10 +18,10 @@ class VKCore;
 
 namespace vkl_frames {
 /**
-* @brief Nubmer of frames used in rendering pipeline.
-* @details Setting this variable to two acts as a double-buffer for the
-* commands, allowing us to draw while a command buffer is being executed.
-*/
+ * @brief Nubmer of frames used in rendering pipeline.
+ * @details Setting this variable to two acts as a double-buffer for the
+ * commands, allowing us to draw while a command buffer is being executed.
+ */
 constexpr uint8_t FRAME_OVERLAP = 2;
 
 /**
@@ -85,13 +85,12 @@ struct Frame {
 };
 
 /**
-* @class FrameData
-* @brief A simple RAII wrapper for the Frame abstraction.
-* @author Spencer Banasik
-*/
+ * @class FrameData
+ * @brief A simple RAII wrapper for the Frame abstraction.
+ * @author Spencer Banasik
+ */
 class FrameData {
-public:
-
+  public:
     FrameData(vkl_core::VKCore* core);
     ~FrameData();
     FrameData(FrameData&& other) noexcept;
@@ -105,6 +104,7 @@ public:
             (*it).render_semaphore = nullptr;
             (*it).swapchain_semaphore = nullptr;
         }
+        return *this;
     }
     FrameData(FrameData& other) = delete;
     FrameData& operator=(FrameData& other) = delete;
@@ -113,8 +113,9 @@ public:
      * @brief Frames hold draw and synchronization structures
      */
     std::array<Frame, FRAME_OVERLAP> active_frames;
-private:
+
+  private:
     vkl_core::VKCore* core_handle;
 };
-}
+} // namespace vkl_frames
 #endif
