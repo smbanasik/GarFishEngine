@@ -8,6 +8,8 @@
 #include <vulkan_high/asset_managers.hpp>
 #include <vulkan_high/frame_renderer.hpp>
 #include <vulkan_high/graphics_context.hpp>
+#include <vulkan_high/render_frame_context.hpp>
+#include <vulkan_high/render_settings.hpp>
 #include <vulkan_low/framedata.hpp>
 #include <vulkan_low/graphics_context/core.hpp>
 #include <vulkan_low/graphics_context/imgbuf_alloc.hpp>
@@ -19,7 +21,7 @@ namespace gs {
 
 class Renderer {
   public:
-    Renderer(gs::GraphicsContext& graphics_context, gf::wi::Extent2D dims);
+    Renderer(gs::GraphicsContext& graphics_context, RenderSettings& render_settings, gf::wi::Extent2D dims);
 
     /**
      * @brief Update the swapchain.
@@ -29,7 +31,8 @@ class Renderer {
      */
     void resize_swapchain(VkDevice device, gf::wi::Extent2D dims);
 
-    void render_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer, gf::wi::Extent2D dims);
+    void render_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer,
+                      const RenderFrameContext& render_frame_context);
 
     bool is_window_resize_requested() { return window_resize_requested; }
     void request_window_resize() { window_resize_requested = true; }
@@ -41,16 +44,12 @@ class Renderer {
     vkl_frames::SwapChain swapchain;
     vkl_frames::FrameData frame_data;
     uint64_t frame_number;
-    VkExtent2D draw_size{};
-    float render_scale = 1.f;
 
-    void temp_init_debug_ui(gs::GraphicsContext& graphics_context, gf::wi::WIManager& wi_manager,
-                            gf::wi::WInputContext& wi_context);
-    void temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer);
     void temp_run_debug_ui_frame(VkCommandBuffer cmd, VkImageView image_view);
 
   private:
     bool window_resize_requested = false;
+    RenderSettings* render_settings_ref;
 };
 
 } // namespace gs

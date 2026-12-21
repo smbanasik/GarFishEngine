@@ -1,8 +1,6 @@
-#include "vulkan_high/asset_loaders/asset_group.hpp"
 #include <vulkan_high/frame_renderer.hpp>
 
 #include <chrono>
-#include <iostream>
 
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
@@ -90,12 +88,14 @@ bool gs::FrameRenderer::is_visible(const vkl::RenderObject& obj, const glm::mat4
     }
 }
 
-void gs::FrameRenderer::draw_background(GraphicsContext& graphics_context, VkCommandBuffer cmd, VkExtent2D draw_size) {
-    run_temp_data(graphics_context, cmd, draw_size);
+void gs::FrameRenderer::draw_background(GraphicsContext& graphics_context, VkCommandBuffer cmd, VkImage image) {
+    VkClearColorValue clearValue = {{0.0f, 0.0f, 0.0f, 1.0f}};
+    VkImageSubresourceRange clearRange = gf::vk_init::image_subresource_range(VK_IMAGE_ASPECT_COLOR_BIT);
+    vkCmdClearColorImage(cmd, image, VK_IMAGE_LAYOUT_GENERAL, &clearValue, 1, &clearRange);
 }
 
-void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, VkCommandBuffer cmd, vkl_frames::Frame* frame,
-                                      VkExtent2D draw_size) {
+void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, const RenderFrameContext& render_frame_context,
+                                      VkCommandBuffer cmd, vkl_frames::Frame* frame, VkExtent2D draw_size) {
     graphics_context.stats.drawcall_count = 0;
     graphics_context.stats.triangle_count = 0;
     auto start = std::chrono::system_clock::now();
@@ -109,7 +109,7 @@ void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, VkComma
     vmaGetAllocationInfo(graphics_context.alloc.allocator, gpu_scene_data_buffer.allocation, &info);
 
     vkl::GPUSceneData* scene_uniform_data = reinterpret_cast<vkl::GPUSceneData*>(info.pMappedData);
-    *scene_uniform_data = scene_data;
+    *scene_uniform_data = render_frame_context.gpu_scene_data;
 
     VkDescriptorSet global_descriptor = frame->frame_descriptors.allocate(gpu_scene_layout_reference);
     vkl_desc::DescriptorWriter writer;
@@ -173,15 +173,15 @@ void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, VkComma
     };
 
     // Actual drawing
-    for (const vkl::RenderObject& r : main_draw_context.static_surfaces) {
+    for (const vkl::RenderObject& r : render_frame_context.draw_context.static_surfaces) {
         draw(r);
     }
-    for (const vkl::RenderObject& r : main_draw_context.opaque_surfaces) {
-        if (is_visible(r, scene_data.viewproj))
+    for (const vkl::RenderObject& r : render_frame_context.draw_context.opaque_surfaces) {
+        if (is_visible(r, render_frame_context.gpu_scene_data.viewproj))
             draw(r);
     }
-    for (const vkl::RenderObject& r : main_draw_context.transparent_surfaces) {
-        if (is_visible(r, scene_data.viewproj))
+    for (const vkl::RenderObject& r : render_frame_context.draw_context.transparent_surfaces) {
+        if (is_visible(r, render_frame_context.gpu_scene_data.viewproj))
             draw(r);
     }
 
@@ -189,171 +189,4 @@ void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, VkComma
     auto end = std::chrono::system_clock::now();
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
     graphics_context.stats.mesh_draw_time = elapsed.count() / 1000.f;
-}
-
-void gs::FrameRenderer::update_scene(GraphicsContext& graphics_context, gf::wi::Extent2D dims) {
-
-    auto start = std::chrono::system_clock::now();
-    camera.update();
-
-    main_draw_context.opaque_surfaces.clear();
-    main_draw_context.transparent_surfaces.clear();
-    main_draw_context.static_surfaces.clear();
-
-    // TODO: temporary
-    temp_loaded_scenes["structure"]->rotate(temp_rot_speed, {0.f, 1.f, 0.f});
-    temp_loaded_scenes["structure"]->translate(temp_transform);
-    temp_loaded_scenes["structure"]->draw(glm::mat4{1.f}, main_draw_context);
-    temp_loaded_nodes["hello_text"]->draw(glm::mat4{1.f}, main_draw_context);
-
-    scene_data.view = camera.get_view_matrix();
-    scene_data.proj = glm::perspective(glm::radians(70.f),
-                                       static_cast<float>(dims.width) / static_cast<float>(dims.height), 10000.f, 0.1f);
-    scene_data.proj[1][1] *= -1;
-    scene_data.viewproj = scene_data.proj * scene_data.view;
-
-    scene_data.ambient_color = glm::vec4(.1f);
-    scene_data.sunlight_color = glm::vec4(1.f);
-    scene_data.sunlight_direction = glm::vec4(0, 1, 0.5, 1.f);
-    auto end = std::chrono::system_clock::now();
-    auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    graphics_context.stats.scene_update_time = elapsed.count() / 1000.f;
-}
-
-void gs::FrameRenderer::init_temp_data(GraphicsContext& graphics_context, AssetManagers& asset_managers) {
-
-    VkPipelineLayoutCreateInfo compute_layout{};
-    compute_layout.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    compute_layout.pNext = nullptr;
-    compute_layout.pSetLayouts = &draw_image_descriptor_layout;
-    compute_layout.setLayoutCount = 1;
-
-    VkPushConstantRange push_constant{};
-    push_constant.offset = 0;
-    push_constant.size = sizeof(vkl::ComputePushConstants);
-    push_constant.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
-
-    compute_layout.pPushConstantRanges = &push_constant;
-    compute_layout.pushConstantRangeCount = 1;
-
-    vkCreatePipelineLayout(graphics_context.core.device, &compute_layout, nullptr, &temp_gradient_pipeline_layout);
-
-    VkShaderModule gradient_shader;
-    if (!gf::vk_pipe::load_shader_module(
-            graphics_context.path_finder.get_file_path("shaders/gradient_color.comp.spv").string().c_str(),
-            graphics_context.core.device, &gradient_shader))
-        std::cout << "| ERROR: compute shader was not built.\n";
-    VkShaderModule sky_shader;
-    if (!gf::vk_pipe::load_shader_module(
-            graphics_context.path_finder.get_file_path("shaders/gradient_color.comp.spv").string().c_str(),
-            graphics_context.core.device,
-            &sky_shader)) // TEMP CHANGED TO GRADIENT
-        std::cout << "| ERROR: compute shader was not built.\n";
-
-    VkPipelineShaderStageCreateInfo stage_info{};
-    stage_info.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    stage_info.pNext = nullptr;
-    stage_info.stage = VK_SHADER_STAGE_COMPUTE_BIT;
-    stage_info.module = gradient_shader;
-    stage_info.pName = "main";
-
-    VkComputePipelineCreateInfo compute_create_info{};
-    compute_create_info.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
-    compute_create_info.pNext = nullptr;
-    compute_create_info.layout = temp_gradient_pipeline_layout;
-    compute_create_info.stage = stage_info;
-
-    vkl::ComputeEffect gradient;
-    gradient.layout = temp_gradient_pipeline_layout;
-    gradient.name = "gradient";
-    gradient.data = {};
-    gradient.data.data1 = {1, 0, 0, 1};
-    gradient.data.data2 = {0, 0.5, 1, 1};
-
-    vkCreateComputePipelines(graphics_context.core.device, VK_NULL_HANDLE, 1, &compute_create_info, nullptr,
-                             &gradient.pipeline);
-
-    compute_create_info.stage.module = sky_shader;
-    vkl::ComputeEffect sky;
-    sky.layout = temp_gradient_pipeline_layout;
-    sky.name = "sky";
-    sky.data = {};
-    sky.data.data1 = {0.1, 0.2, 0.4, 0.97};
-
-    vkCreateComputePipelines(graphics_context.core.device, VK_NULL_HANDLE, 1, &compute_create_info, nullptr,
-                             &sky.pipeline);
-
-    temp_background_effects.push_back(gradient);
-    temp_background_effects.push_back(sky);
-
-    VkDevice dev = graphics_context.core.device;
-    graphics_context.global_deletion_stack.push_function([=, this]() {
-        vkDestroyPipelineLayout(dev, temp_gradient_pipeline_layout, nullptr);
-        vkDestroyPipeline(dev, gradient.pipeline, nullptr);
-        vkDestroyPipeline(dev, sky.pipeline, nullptr);
-    });
-
-    vkDestroyShaderModule(graphics_context.core.device, gradient_shader, nullptr);
-    vkDestroyShaderModule(graphics_context.core.device, sky_shader, nullptr);
-
-    asset_managers.mat_manager.create_material<vkh_mat::MaterialImage>("font_mat");
-
-    vkh_font_manager::Font libsans = asset_managers.font_manager.load_font(
-        "libsans", graphics_context.path_finder.get_file_path("assets/libsans.ttf").string());
-    vk_text::MeshBufferData text_mesh_data = vk_text::generate_text_squares("Hello world!", libsans);
-
-    // Normalization for sake of test
-    for (int i = 0; i < text_mesh_data.vertices.size(); i++) {
-        text_mesh_data.vertices[i].position.x = text_mesh_data.vertices[i].position.x / draw_image.image_size.width;
-        text_mesh_data.vertices[i].position.y = text_mesh_data.vertices[i].position.y / draw_image.image_size.height;
-    }
-
-    vkh_mat::MaterialImage::MaterialResources image_resources(graphics_context.gpu_allocator);
-    image_resources.color_image = *libsans.font_image;
-    image_resources.color_sampler = asset_managers.default_data.default_sampler_nearest;
-
-    temp_image_mat_data = asset_managers.mat_manager.get_material("font_mat")
-                              ->write_material(graphics_context.core.device, vkl::MaterialPass::MainColor,
-                                               image_resources, graphics_context.global_descriptor_allocator);
-
-    vk_text::Word word;
-    word.start_idx = 0;
-    word.bounds = {};
-    word.count = text_mesh_data.indices.size();
-    word.material = std::make_shared<vk_text::TextMaterial>(temp_image_mat_data);
-    std::shared_ptr<vk_text::TextAsset> text_mesh = std::make_shared<vk_text::TextAsset>();
-    text_mesh->mesh_buffers = gs::upload_mesh(graphics_context, text_mesh_data.indices, text_mesh_data.vertices);
-    text_mesh->name = "hello_text";
-    text_mesh->surfaces.push_back(word);
-    std::shared_ptr<vk_text::TextNode> sentence = std::make_shared<vk_text::TextNode>();
-    sentence->mesh = text_mesh;
-    sentence->local_transform = glm::mat4{1.f};
-    sentence->world_transform = glm::mat4{1.f};
-    temp_loaded_nodes[text_mesh->name] = std::move(sentence);
-
-    std::string structurePath = graphics_context.path_finder.get_file_path("assets/structure.glb").string();
-    scenes::Scene::SceneInfo structure_info{"structure", structurePath};
-
-    auto structureFile = loader::gltf::load_gltf(graphics_context, asset_managers, structure_info);
-    assert(structureFile.has_value());
-    temp_loaded_scenes["structure"] = *structureFile;
-
-    camera.position = glm::vec3(0.f, 0.f, 1.f);
-}
-void gs::FrameRenderer::run_temp_data(GraphicsContext& graphics_context, VkCommandBuffer cmd, VkExtent2D draw_size) {
-
-    vkl::ComputeEffect& effect = temp_background_effects[temp_current_background_effect];
-    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, effect.pipeline);
-    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, temp_gradient_pipeline_layout, 0, 1,
-                            &draw_image_descriptors, 0, nullptr);
-
-    vkCmdPushConstants(cmd, temp_gradient_pipeline_layout, VK_SHADER_STAGE_COMPUTE_BIT, 0,
-                       sizeof(vkl::ComputePushConstants), &effect.data);
-    vkCmdDispatch(cmd, std::ceil(draw_size.width / 16.0), std::ceil(draw_size.height / 16.0), 1);
-}
-void gs::FrameRenderer::destroy_temp_data(GraphicsContext& graphics_context, AssetManagers& asset_managers) {
-
-    for (auto i : temp_loaded_scenes) {
-        loader::destroy_assets(asset_managers, i.second->assets, graphics_context);
-    }
 }

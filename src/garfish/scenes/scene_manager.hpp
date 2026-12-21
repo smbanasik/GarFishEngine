@@ -4,9 +4,14 @@
 #include <string>
 #include <unordered_map>
 
+#include <garfish/camera.hpp>
 #include <garfish/scenes/global_scene_info.hpp>
 #include <garfish/scenes/scene.hpp>
 #include <garfish/scenes/scene_loader.hpp>
+#include <vulkan_low/shader_types.hpp>
+#include <vulkan_low/types.hpp>
+#include <window_input/wi_types.hpp>
+
 namespace gs {
 struct GraphicsContext;
 struct AssetManagers;
@@ -34,6 +39,10 @@ class SceneManager {
         scene_loader.unload_scene(scene_list[name]);
         scene_list.erase(name);
     }
+
+    void update_scenes(gf::wi::Extent2D dims, gf::Camera& camera);
+    void draw_scenes(vkl::DrawContext& draw_cxt);
+    void fill_scene_info(vkl::GPUSceneData& gpu_scene_data);
 
     GlobalSceneInfo global_scene_info;
     SceneLoader scene_loader;

@@ -11,6 +11,7 @@
 #include <string>
 
 #include <common/logger.hpp>
+#include <garfish/camera.hpp>
 #include <garfish/scenes/scene_manager.hpp>
 #include <vulkan_high/graphics_system.hpp>
 #include <window_input/wi_manager.hpp>
@@ -56,7 +57,6 @@ class Engine {
      */
     wi::WInputContext* get_glfw_context() { return &wi_context; }
 
-    bool should_render = true;
     // Do not declare these below contexts!
     wi::Extent2D window_dims = {1700, 900};
     std::string title = "Aligar Engine";
@@ -71,9 +71,8 @@ class Engine {
     wi::WInputContext wi_context;
     gs::GraphicsSystem graphics_system;
     scenes::SceneManager scene_system;
+    gf::Camera camera;
     // ------------------
-
-    // TODO: scene manager
 
     bool should_kill_game = false;
 

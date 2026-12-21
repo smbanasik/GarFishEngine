@@ -1,3 +1,4 @@
+#include "vulkan_high/debug_ui.hpp"
 #include <vulkan_high/graphics_system.hpp>
 
 #include <chrono>
@@ -17,7 +18,7 @@ gs::GraphicsSystem::GraphicsSystem(const com::PathFinder& path_finder, gf::wi::W
     : render_target_formats{VK_FORMAT_R16G16B16A16_SFLOAT, VK_FORMAT_D32_SFLOAT},
       graphics_context(path_finder, wi_manager, wi_context),
       asset_managers(graphics_context, {gpu_scene_data_descriptor_layout, render_target_formats}),
-      renderer(graphics_context, wi_context.window.get_window_dims()),
+      renderer(graphics_context, render_settings, wi_context.window.get_window_dims()),
       frame_renderer(graphics_context, asset_managers, wi_context.window.get_window_dims()) {
 
     // Init gpu_scene_data descriptor layout
@@ -36,11 +37,7 @@ gs::GraphicsSystem::GraphicsSystem(const com::PathFinder& path_finder, gf::wi::W
     assert(err == 0);
     vkh_font_manager::FontManager::ft_lib = &ft_lib;
 
-    renderer.temp_init_debug_ui(graphics_context, wi_manager, wi_context);
-
     is_init = true;
-
-    frame_renderer.init_temp_data(graphics_context, asset_managers);
 }
 
 gs::GraphicsSystem::~GraphicsSystem() {
@@ -48,7 +45,6 @@ gs::GraphicsSystem::~GraphicsSystem() {
 
     vkDestroyDescriptorSetLayout(graphics_context.core.device, gpu_scene_data_descriptor_layout, nullptr);
 
-    frame_renderer.destroy_temp_data(graphics_context, asset_managers);
     graphics_context.global_descriptor_allocator.destroy_pools();
     graphics_context.global_deletion_stack.flush();
 }
@@ -57,16 +53,18 @@ void gs::GraphicsSystem::draw_step(gf::wi::Extent2D dims) {
 
     auto start = std::chrono::system_clock::now();
 
-    if (!should_render)
+    if (!can_render)
         return;
 
     if (renderer.is_window_resize_requested()) {
         renderer.resize_swapchain(graphics_context.core.device, dims);
     }
 
-    renderer.temp_setup_debug_ui_frame(graphics_context, frame_renderer);
+    if (render_settings.should_draw_debugui) {
+        gf::debug_ui::setup_imgui_frame(this->graphics_context, this->render_settings);
+    }
 
-    renderer.render_frame(graphics_context, frame_renderer, dims);
+    renderer.render_frame(graphics_context, frame_renderer, render_frame_context);
 
     auto end = std::chrono::system_clock::now();
     auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(end - start);

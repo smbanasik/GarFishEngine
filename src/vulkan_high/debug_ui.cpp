@@ -1,10 +1,11 @@
-#include "vulkan_high/frame_renderer.hpp"
 #include <vulkan_high/debug_ui.hpp>
 
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_vulkan.h>
 
+#include <vulkan_high/frame_renderer.hpp>
+#include <vulkan_high/render_settings.hpp>
 #include <vulkan_low/initializers.hpp>
 
 void gf::debug_ui::draw_imgui(gs::Renderer& renderer, VkCommandBuffer cmd, VkImageView target_image_view) {
@@ -20,27 +21,24 @@ void gf::debug_ui::draw_imgui(gs::Renderer& renderer, VkCommandBuffer cmd, VkIma
     vkCmdEndRendering(cmd);
 }
 
-void gf::debug_ui::setup_imgui_frame(gs::GraphicsContext& graphics_context, gs::Renderer& renderer,
-                                     gs::FrameRenderer& frame_renderer) {
+void gf::debug_ui::setup_imgui_frame(gs::GraphicsContext& graphics_context, gs::RenderSettings& render_settings) {
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
     // ImGui::ShowDemoWindow();
     if (ImGui::Begin("background")) {
-        ImGui::SliderFloat("Render Scale", &renderer.render_scale, 0.3f, 1.0f);
-        ImGui::InputFloat3("Translate", (float*)&frame_renderer.temp_transform);
-        ImGui::SliderFloat("Rotation Speed", &frame_renderer.temp_rot_speed, 0.01f, 1.0f);
+        ImGui::SliderFloat("Render Scale", &render_settings.render_scale, 0.3f, 1.0f);
+        ImGui::End();
     }
     if (ImGui::Begin("Stats")) {
         ImGui::Text("frametime %f ms", graphics_context.stats.frametime);
-        ImGui::Text("draw time %f ms", graphics_context.stats.mesh_draw_time);
-        ImGui::Text("update time %f ms", graphics_context.stats.scene_update_time);
+        // ImGui::Text("draw time %f ms", graphics_context.stats.mesh_draw_time);
+        // ImGui::Text("update time %f ms", graphics_context.stats.scene_update_time);
         ImGui::Text("triangles %i", graphics_context.stats.triangle_count);
         ImGui::Text("draws %i", graphics_context.stats.drawcall_count);
         ImGui::End();
     }
-    ImGui::End();
 
     ImGui::Render();
 }

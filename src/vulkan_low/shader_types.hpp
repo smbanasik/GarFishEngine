@@ -1,14 +1,14 @@
 /**
-* @file
-* @brief Contains lower level data types used for Vulkan
-* @author Spencer Banasik
-*/
+ * @file
+ * @brief Contains lower level data types used for Vulkan
+ * @author Spencer Banasik
+ */
 #ifndef VKL_SHADER_TYPES_HPP
 #define VKL_SHADER_TYPES_HPP
 
-#include <vulkan/vulkan.h>
-#include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/vec4.hpp>
+#include <vulkan/vulkan.h>
 
 namespace vkl {
 
@@ -54,5 +54,5 @@ struct ComputeEffect {
     ComputePushConstants data;
 };
 
-}
+} // namespace vkl
 #endif

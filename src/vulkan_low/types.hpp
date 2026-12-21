@@ -1,31 +1,30 @@
 /**
-* @file
-* @brief Contains lower level data types used for Vulkan
-* @author Spencer Banasik
-*/
+ * @file
+ * @brief Contains lower level data types used for Vulkan
+ * @author Spencer Banasik
+ */
 #ifndef VK_TYPES_HPP
 #define VK_TYPES_HPP
 
-#include <vector>
 #include <stdint.h>
-#include <functional>
+#include <vector>
 
-#include <vulkan/vulkan.h>
-#include <vk_mem_alloc.h>
+#include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
-#include <glm/mat4x4.hpp>
+#include <vk_mem_alloc.h>
+#include <vulkan/vulkan.h>
 
-#include <vulkan_low/descriptors/desc_allocgrow.hpp>
 #include <common/delstack.hpp>
+#include <vulkan_low/descriptors/desc_allocgrow.hpp>
 #include <vulkan_low/images.hpp>
-#include <vulkan_low/resources/alloc_buf.hpp>
 #include <vulkan_low/mat_types.hpp>
+#include <vulkan_low/resources/alloc_buf.hpp>
 
 namespace vkl {
 /**
  * @brief A vertex and it's associated data
- * @details A vertex has a position, a normal, texture coordinates, and 
+ * @details A vertex has a position, a normal, texture coordinates, and
  * a color. The texture coordinates are interleaved for packing purposes.
  * Note that texture and color is prorated between vertices.
  */
@@ -78,7 +77,8 @@ struct RenderObject {
 struct DrawContext {
     std::vector<RenderObject> opaque_surfaces;
     std::vector<RenderObject> transparent_surfaces;
-    std::vector<RenderObject> static_surfaces; // Meant for UI elements, shouldn't affected by render proj matrix. No culling.
+    std::vector<RenderObject>
+        static_surfaces; // Meant for UI elements, shouldn't affected by render proj matrix. No culling.
 };
-}
+} // namespace vkl
 #endif

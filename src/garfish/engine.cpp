@@ -6,8 +6,6 @@
 #include <cassert>
 #include <chrono>
 #include <cmath>
-#include <iostream>
-#include <stdint.h>
 #include <thread>
 
 #define GLFW_INCLUDE_VULKAN
@@ -51,9 +49,9 @@ gf::Engine::Engine()
         this->window_dims.width = dims.width;
 
         if (dims.height == 0 || dims.width == 0)
-            this->graphics_system.set_should_render(false);
+            this->graphics_system.set_can_render(false);
         else
-            this->graphics_system.set_should_render(true);
+            this->graphics_system.set_can_render(true);
     });
 
     // TODO: input setup function
@@ -67,10 +65,14 @@ gf::Engine::Engine()
     wi_context.mouse.enable_raw_mouse();
     wi_context.mouse.set_callback_mouse_movement(Camera::glfw_camera_mouse);
 
+    camera.position = glm::vec3(0.f, 0.f, 1.f);
+
     if (graphics_system.is_initialized()) {
-        graphics_system.set_should_render(true);
-        // TODO: load structure scene.
-        // Hm. How does the debug_ui modify this?
+        graphics_system.set_can_render(true);
+        debug_ui::init_imgui(graphics_system.graphics_context, graphics_system.renderer,
+                             wi_manager.get_window(&wi_context));
+        std::string structurePath = path_finder.get_file_path("assets/structure.glb").string();
+        scene_system.create_scene("structure", {"structure", structurePath});
     }
 }
 
@@ -86,24 +88,18 @@ void gf::Engine::run() {
 
     while (should_kill_game == false) {
 
-        auto start = std::chrono::system_clock::now();
-
         glfwPollEvents();
         should_kill_game = wi_context.window.should_window_close();
-
-        // TODO: should graphics system own this, or should the engine?
-        if (graphics_system.get_should_render() == false) {
+        camera.update();
+        if (graphics_system.get_can_render() == false) {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             continue;
         }
 
-        // TODO: imgui setup frame should be here. Frontend needs to live in Engine.
-
-        // TODO: update scenes here, scene manager should provide this?
-
-        // TODO: need to submit a list of scenes to draw, alongside gpu scene data.
-        // TODO: graphics system needs render settings, put render_scale there, and if we should even render the
-        // debug_ui.
+        scene_system.update_scenes(wi_context.window.get_window_dims(), camera);
+        graphics_system.clear_draw_context();
+        scene_system.draw_scenes(graphics_system.render_frame_context.draw_context);
+        scene_system.fill_scene_info(graphics_system.render_frame_context.gpu_scene_data);
         graphics_system.draw_step(wi_context.window.get_window_dims());
     }
 }

@@ -1,3 +1,6 @@
+#include "vulkan_high/render_frame_context.hpp"
+#include "vulkan_high/render_settings.hpp"
+#include <vulkan/vulkan_core.h>
 #include <vulkan_high/renderer.hpp>
 
 #include <iostream>
@@ -18,8 +21,10 @@
         }                                                                                                              \
     } while (0)
 
-gs::Renderer::Renderer(gs::GraphicsContext& graphics_context, gf::wi::Extent2D dims)
-    : swapchain(&graphics_context.core, dims.width, dims.height), frame_data(&graphics_context.core), frame_number(0) {}
+gs::Renderer::Renderer(gs::GraphicsContext& graphics_context, gs::RenderSettings& render_settings,
+                       gf::wi::Extent2D dims)
+    : swapchain(&graphics_context.core, dims.width, dims.height), frame_data(&graphics_context.core),
+      render_settings_ref(&render_settings), frame_number(0) {}
 
 void gs::Renderer::resize_swapchain(VkDevice device, gf::wi::Extent2D dims) {
 
@@ -35,11 +40,9 @@ void gs::Renderer::resize_swapchain(VkDevice device, gf::wi::Extent2D dims) {
 }
 
 void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer,
-                                gf::wi::Extent2D dims) {
+                                const gs::RenderFrameContext& render_frame_context) {
 
     ZoneScopedN("Renderer::render_frame");
-
-    frame_renderer.update_scene(graphics_context, dims);
 
     // Synchronization - Wait until frame is ready
     VK_CHECK(vkWaitForFences(graphics_context.core.device, 1, &get_current_frame().render_fence, true, 1000000000));
@@ -64,22 +67,23 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRend
     VK_CHECK(vkBeginCommandBuffer(cmd, &cmd_begin_info));
 
     // Image - Set up draw image
-    draw_size.width
-        = std::min(swapchain.swapchain_extent.width, frame_renderer.draw_image.image_size.width) * render_scale;
-    draw_size.height
-        = std::min(swapchain.swapchain_extent.height, frame_renderer.draw_image.image_size.height) * render_scale;
+    VkExtent2D draw_size;
+    draw_size.width = std::min(swapchain.swapchain_extent.width, frame_renderer.draw_image.image_size.width)
+                    * render_settings_ref->render_scale;
+    draw_size.height = std::min(swapchain.swapchain_extent.height, frame_renderer.draw_image.image_size.height)
+                     * render_settings_ref->render_scale;
     vkl_img::transition_image(cmd, frame_renderer.draw_image.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
 
     // Action - perform actual commands
 
-    frame_renderer.draw_background(graphics_context, cmd, draw_size);
+    frame_renderer.draw_background(graphics_context, cmd, frame_renderer.draw_image.image);
 
     vkl_img::transition_image(cmd, frame_renderer.draw_image.image, VK_IMAGE_LAYOUT_GENERAL,
                               VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     vkl_img::transition_image(cmd, frame_renderer.depth_image.image, VK_IMAGE_LAYOUT_UNDEFINED,
                               VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
 
-    frame_renderer.draw_geometry(graphics_context, cmd, &get_current_frame(), draw_size);
+    frame_renderer.draw_geometry(graphics_context, render_frame_context, cmd, &get_current_frame(), draw_size);
 
     // Transition and Copy - transition both images to optimal layout and copy image
     vkl_img::transition_image(cmd, frame_renderer.draw_image.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
@@ -93,8 +97,9 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRend
                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
 
     // Imgui - Draw imgui
-    temp_run_debug_ui_frame(cmd, swapchain.swapchain_image_views[swapchain_image_idx]);
-
+    if (render_settings_ref->should_draw_debugui) {
+        temp_run_debug_ui_frame(cmd, swapchain.swapchain_image_views[swapchain_image_idx]);
+    }
     // Final Transition - transition transition swapchain image to presentation
     vkl_img::transition_image(cmd, swapchain.swapchain_images[swapchain_image_idx],
                               VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
@@ -118,15 +123,6 @@ void gs::Renderer::render_frame(gs::GraphicsContext& graphics_context, FrameRend
     FrameMark;
 }
 
-void gs::Renderer::temp_init_debug_ui(gs::GraphicsContext& graphics_context, gf::wi::WIManager& wi_manager,
-                                      gf::wi::WInputContext& wi_context) {
-
-    gf::debug_ui::init_imgui(graphics_context, *this, wi_manager.get_window(&wi_context));
-}
-
-void gs::Renderer::temp_setup_debug_ui_frame(gs::GraphicsContext& graphics_context, FrameRenderer& frame_renderer) {
-    gf::debug_ui::setup_imgui_frame(graphics_context, *this, frame_renderer);
-}
 void gs::Renderer::temp_run_debug_ui_frame(VkCommandBuffer cmd, VkImageView image_view) {
 
     gf::debug_ui::draw_imgui(*this, cmd, image_view);

@@ -1,8 +1,8 @@
 #ifndef GF_CAMERA_HPP
 #define GF_CAMERA_HPP
 
-#include <glm/vec3.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/vec3.hpp>
 
 namespace gf {
 namespace wi {
@@ -16,7 +16,8 @@ struct Key;
  */
 class Camera {
   public:
-    // TODO: these should be member variables, but I may need to update wi_keys to accomodate for member functions. Unsure.
+    // TODO: these should be member variables, but I may need to update wi_keys to accomodate for member functions.
+    // Unsure.
     static glm::vec3 velocity;
     static glm::vec3 position;
     static float pitch;
@@ -32,5 +33,5 @@ class Camera {
 
     void update();
 };
-}
+} // namespace gf
 #endif

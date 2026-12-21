@@ -6,6 +6,7 @@
 
 #include <vulkan_high/frame_renderer.hpp>
 #include <vulkan_high/graphics_context.hpp>
+#include <vulkan_high/render_settings.hpp>
 #include <vulkan_high/renderer.hpp>
 
 namespace gf {
@@ -19,8 +20,7 @@ namespace debug_ui {
  */
 void draw_imgui(gs::Renderer& renderer, VkCommandBuffer cmd, VkImageView image_view);
 
-void setup_imgui_frame(gs::GraphicsContext& graphics_context, gs::Renderer& renderer,
-                       gs::FrameRenderer& frame_renderer);
+void setup_imgui_frame(gs::GraphicsContext& graphics_context, gs::RenderSettings& render_settings);
 
 /**
  * @brief Initialize IMGUI

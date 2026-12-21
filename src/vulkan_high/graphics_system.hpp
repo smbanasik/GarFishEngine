@@ -10,6 +10,8 @@
 #include <garfish/stats.hpp>
 #include <vulkan_high/asset_managers.hpp>
 #include <vulkan_high/graphics_context.hpp>
+#include <vulkan_high/render_frame_context.hpp>
+#include <vulkan_high/render_settings.hpp>
 #include <vulkan_high/render_targets.hpp>
 #include <vulkan_high/renderer.hpp>
 #include <window_input/wi_types.hpp>
@@ -37,13 +39,14 @@ class GraphicsSystem {
     GraphicsSystem(const GraphicsSystem& other) = delete;
     GraphicsSystem& operator=(const GraphicsSystem& other) = delete;
 
-    // TODO: interface: ways to upload assets
-    // a way to call the draw process
-    // a way to transmit window resizes
-
     bool is_initialized() { return is_init; }
-    bool get_should_render() { return should_render; }
-    void set_should_render(bool should_render) { this->should_render = should_render; }
+    bool get_can_render() { return can_render; }
+    void set_can_render(bool can_render) { this->can_render = can_render; }
+    void clear_draw_context() {
+        render_frame_context.draw_context.opaque_surfaces.clear();
+        render_frame_context.draw_context.static_surfaces.clear();
+        render_frame_context.draw_context.transparent_surfaces.clear();
+    }
     void request_window_resize() { renderer.request_window_resize(); }
     vkl_frames::Frame& get_current_frame() { return renderer.get_current_frame(); }
     uint64_t get_frame_number() { return renderer.get_frame_number(); }
@@ -52,6 +55,8 @@ class GraphicsSystem {
 
     VkDescriptorSetLayout gpu_scene_data_descriptor_layout{};
     RenderTargetFormats render_target_formats;
+    RenderSettings render_settings{};
+    RenderFrameContext render_frame_context;
 
     GraphicsContext graphics_context;
     AssetManagers asset_managers;
@@ -61,7 +66,7 @@ class GraphicsSystem {
 
   private:
     bool is_init = false;
-    bool should_render = false;
+    bool can_render = false;
 };
 
 } // namespace gs
