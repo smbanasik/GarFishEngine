@@ -2,11 +2,8 @@
 
 #include <vector>
 
-#include <iostream>
-
-vk_text::MeshBufferData vk_text::generate_text_squares(
-    const std::string& text,
-                                     const vkh_font_manager::Font& font_info) {
+vk_text::MeshBufferData vk_text::generate_text_squares(const std::string& text,
+                                                       const vkh_font_manager::Font& font_info) {
     MeshBufferData data;
 
     data.indices = generate_text_indices(text.length());
@@ -23,7 +20,7 @@ std::vector<uint32_t> vk_text::generate_text_indices(const std::size_t text_leng
     // 0 1
     // 3 2
     for (std::size_t i = 0; i < text_length; i++) {
-        
+
         std::size_t quad = i * 4;
         *(index++) = quad + 0;
         *(index++) = quad + 1;
@@ -34,9 +31,8 @@ std::vector<uint32_t> vk_text::generate_text_indices(const std::size_t text_leng
     }
     return indices;
 };
-std::vector<vkc::Vertex> vk_text::generate_text_vertices(
-    const std::string& text,
-                                                const vkh_font_manager::Font& font_info) {
+std::vector<vkc::Vertex> vk_text::generate_text_vertices(const std::string& text,
+                                                         const vkh_font_manager::Font& font_info) {
     std::vector<vkc::Vertex> vertices;
 
     vertices.resize(text.length() * 4);
@@ -82,9 +78,8 @@ std::vector<vkc::Vertex> vk_text::generate_text_vertices(
 
 // 0 1
 // 3 2
-void vk_text::populate_text_quad_texture(std::span<vkc::Vertex, 4> quad,
-                                const vkh_font_data::Character& character,
-                                const vkh_font_image::FontImage& texture) {
+void vk_text::populate_text_quad_texture(std::span<vkc::Vertex, 4> quad, const vkh_font_data::Character& character,
+                                         const vkh_font_image::FontImage& texture) {
     // We assume the font is a 1 dimensional array of characters. Therefore,
     // we can calculate the texture coordiantes like so
 
@@ -102,5 +97,4 @@ void vk_text::populate_text_quad_texture(std::span<vkc::Vertex, 4> quad,
     quad[1].uv_y = character.texture_topleft.y;
     quad[2].uv_y = character.texture_topleft.y + texture_height;
     quad[3].uv_y = character.texture_topleft.y + texture_height;
-
 };

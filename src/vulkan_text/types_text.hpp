@@ -1,6 +1,7 @@
 #ifndef VK_TEXT_TYPES_TEXT_HPP
 #define VK_TEXT_TYPES_TEXT_HPP
 
+#include <memory>
 #include <string>
 
 #include <vulkan_core/types.hpp>
@@ -42,5 +43,5 @@ struct TextAsset {
     vkc::GPUMeshBuffers mesh_buffers;
 };
 
-}
+} // namespace vk_text
 #endif
