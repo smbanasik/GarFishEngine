@@ -13,8 +13,8 @@ namespace gs {
  * @returns The buffers with our mesh data, now uploaded to the GPU.
  * @todo Move this function to a more fitting class.
  */
-vkc::GPUMeshBuffers upload_mesh(GraphicsContext& graphics_context, std::span<uint32_t> indices,
-                                std::span<vkc::Vertex> vertices);
+vkc::GPUMeshBuffers upload_mesh(GraphicsContext& graphics_context, std::span<const uint32_t> indices,
+                                std::span<const vkc::Vertex> vertices);
 
 } // namespace gs
 #endif

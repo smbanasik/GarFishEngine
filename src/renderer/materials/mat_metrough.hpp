@@ -11,6 +11,7 @@
 
 #include <glm/vec4.hpp>
 
+#include <renderer/core/graphics_context.hpp>
 #include <vulkan_core/descriptors/desc_writer.hpp>
 #include <vulkan_core/mat_types.hpp>
 
@@ -64,6 +65,17 @@ struct GLTFMetallic_Roughness : public IBaseMaterial {
             data_buffer = nullptr;
             data_buffer_offset = 0;
         };
+    };
+
+    // Contains everything needed to produce a material instnace for an asset group.
+    // The benefit of this class is that it requires no allocation when defining.
+    struct MaterialSpec {
+        vkc::MaterialPass pass = vkc::MaterialPass::MainColor;
+        MaterialConstants constants{};
+        vkc::AllocatedImage* color_image = nullptr;
+        vkc::AllocatedImage* metal_rough_image = nullptr;
+        VkSampler color_sampler = VK_NULL_HANDLE;
+        VkSampler metal_rough_sampler = VK_NULL_HANDLE;
     };
 
     vkc::MaterialPipeline opaque_pipeline;

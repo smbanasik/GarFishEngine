@@ -4,9 +4,9 @@
 #include <iterator>
 
 void gs::append_geometry(MeshGeometry& dst, const MeshGeometry& src) {
-    size_t size = dst.indices.size();
+    size_t size = dst.vertices.size();
     std::transform(src.indices.begin(), src.indices.end(), std::back_inserter(dst.indices),
-                   [size](int x) { return x + size; });
+                   [size](size_t x) { return x + size; });
     dst.vertices.insert(dst.vertices.end(), src.vertices.begin(), src.vertices.end());
 }
 

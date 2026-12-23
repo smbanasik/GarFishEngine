@@ -3,8 +3,8 @@
 #define VMA_IMPLEMENTATION
 #include <vk_mem_alloc.h>
 
-vkc::GPUMeshBuffers gs::upload_mesh(GraphicsContext& graphics_context, std::span<uint32_t> indices,
-                                    std::span<vkc::Vertex> vertices) {
+vkc::GPUMeshBuffers gs::upload_mesh(GraphicsContext& graphics_context, std::span<const uint32_t> indices,
+                                    std::span<const vkc::Vertex> vertices) {
     const size_t index_buffer_size = indices.size() * sizeof(uint32_t);
     const size_t vertex_buffer_size = vertices.size() * sizeof(vkc::Vertex);
 

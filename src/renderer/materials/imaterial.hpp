@@ -6,7 +6,6 @@
  */
 #ifndef VKH_IMATERIAL_HPP
 #define VKH_IMATERIAL_HPP
-#include <stdint.h>
 
 #include <renderer/core/graphics_context.hpp>
 #include <renderer/core/pipeline_environment.hpp>
@@ -62,7 +61,8 @@ struct IBaseMaterial {
      * our shader programs.
      */
     virtual void build_pipelines(gs::GraphicsContext& graphics_context,
-                                 const gs::PipelineEnvironment& pipeline_environment) = 0;
+                                 const gs::PipelineEnvironment& pipeline_environment)
+        = 0;
 
     /**
      * @brief Deletes the built pipelines and layouts.
@@ -92,7 +92,8 @@ struct IBaseMaterial {
      */
     virtual vkc::MaterialInstance write_material(VkDevice device, vkc::MaterialPass pass,
                                                  const IMaterialResources& resources,
-                                                 vkc::desc::DescriptorAllocatorGrowable& descriptor_allocator) = 0;
+                                                 vkc::desc::DescriptorAllocatorGrowable& descriptor_allocator)
+        = 0;
 };
 
 } // namespace gs::mat

@@ -29,7 +29,7 @@ class Scene {
             n->draw(parent_matrix, ctx);
         }
     }
-
+    // TODO: remove these and replace with a TransformInfo
     void translate(const glm::vec3& transform) { model_matrix = glm::translate(model_matrix, transform); }
     void rotate(const float degrees, const glm::vec3& rotation_axis) {
         model_matrix = glm::rotate(model_matrix, glm::radians(degrees), rotation_axis);
