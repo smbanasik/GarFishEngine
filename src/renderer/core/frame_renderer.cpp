@@ -18,8 +18,7 @@
 #include <vulkan_text/text_generate.hpp>
 #include <vulkan_text/types_text.hpp>
 
-gs::FrameRenderer::FrameRenderer(GraphicsContext& graphics_context, AssetManagers& asset_managers,
-                                 wi::Extent2D dims)
+gs::FrameRenderer::FrameRenderer(GraphicsContext& graphics_context, AssetManagers& asset_managers, wi::Extent2D dims)
     : device_handle(graphics_context.core.device) {
     VkExtent3D image_size = {dims.width, dims.height, 1};
     draw_image.image_format = VK_FORMAT_R16G16B16A16_SFLOAT;
@@ -177,8 +176,8 @@ void gs::FrameRenderer::draw_geometry(GraphicsContext& graphics_context, const R
         draw(r);
     }
     for (const vkc::RenderObject& r : render_frame_context.draw_context.opaque_surfaces) {
-        if (is_visible(r, render_frame_context.gpu_scene_data.viewproj))
-            draw(r);
+        // if (is_visible(r, render_frame_context.gpu_scene_data.viewproj))
+        draw(r);
     }
     for (const vkc::RenderObject& r : render_frame_context.draw_context.transparent_surfaces) {
         if (is_visible(r, render_frame_context.gpu_scene_data.viewproj))

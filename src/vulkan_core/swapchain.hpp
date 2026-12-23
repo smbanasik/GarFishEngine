@@ -34,9 +34,9 @@ class SwapChain {
         swapchain_images = std::move(other.swapchain_images);
         swapchain_image_views = std::move(other.swapchain_image_views);
         core_handle = std::move(other.core_handle);
-        other.swapchain = nullptr;
-        for (auto it = other.swapchain_image_views.begin(); it != swapchain_image_views.end(); it++) {
-            *it = nullptr;
+        other.swapchain = VK_NULL_HANDLE;
+        for (auto it = other.swapchain_image_views.begin(); it != other.swapchain_image_views.end(); it++) {
+            *it = VK_NULL_HANDLE;
         }
         return *this;
     }

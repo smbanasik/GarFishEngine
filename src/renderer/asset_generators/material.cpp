@@ -42,7 +42,7 @@ vkc::MaterialInstance* generators::generate_matrough_instance(const gs::mat::GLT
 
     vkc::MaterialInstance instance
         = mat_metrough->write_material(graphics_context.core.device, spec.pass, resources, *descriptor_allocator);
-    asset_managers.mat_manager.add_material_instance(asset_group.material_instance_handles.back(), instance);
+    asset_managers.mat_manager.add_material_instance(asset_group.material_instance_handles.back(), std::move(instance));
 
     return asset_managers.mat_manager.get_material_instance(asset_group.material_instance_handles.back());
 }

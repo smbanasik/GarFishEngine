@@ -17,12 +17,14 @@ class DestructibleManager {
     DestructibleManager& operator=(const DestructibleManager& other) = delete;
 
     // Moves item into storage, do not use after.
-    T* add_item(const std::string& name, T& item) {
-        items[name] = std::move(item);
-        return &items[name];
+    T* add_item(const std::string& name, T&& item) {
+        T* slot = &items[name];
+        *slot = std::move(item);
+        return slot;
     }
-    T* get_item(const std::string& name) { return &items[name]; }
+    T* get_item(const std::string& name) { return &items.at(name); }
     void delete_item(const std::string& name) { items.erase(name); }
+    bool contains(const std::string& name) { return items.contains(name); }
 
   private:
     std::unordered_map<std::string, T> items;

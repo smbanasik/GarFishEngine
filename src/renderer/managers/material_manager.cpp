@@ -10,8 +10,8 @@ gs::mat::Material* gs::mat::MaterialManager::get_material(const std::string& mat
 }
 
 vkc::MaterialInstance* gs::mat::MaterialManager::add_material_instance(const std::string& material_instance_name,
-                                                                       vkc::MaterialInstance& instance) {
-    material_instances[material_instance_name] = std::make_unique<vkc::MaterialInstance>(instance);
+                                                                       vkc::MaterialInstance&& instance) {
+    material_instances[material_instance_name] = std::make_unique<vkc::MaterialInstance>(std::move(instance));
     return material_instances.at(material_instance_name).get();
 }
 

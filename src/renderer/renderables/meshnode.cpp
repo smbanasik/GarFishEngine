@@ -1,6 +1,9 @@
 #include <renderer/renderables/meshnode.hpp>
 
+#include <common/logger.hpp>
+
 void gs::MeshNode::draw(const glm::mat4& top_matrix, vkc::DrawContext& ctx) {
+
     glm::mat4 node_matrix = top_matrix * world_transform;
     for (auto surface : mesh->surfaces) {
         vkc::RenderObject render;

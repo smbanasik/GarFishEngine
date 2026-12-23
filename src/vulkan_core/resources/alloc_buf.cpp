@@ -8,7 +8,7 @@ vkc::AllocatedBuffer::AllocatedBuffer(const AllocatedBuffer& other)
 vkc::AllocatedBuffer::AllocatedBuffer(AllocatedBuffer&& other) noexcept
     : buffer(std::move(other.buffer)), allocation(std::move(other.allocation)), info(std::move(other.info)),
       counter(std::move(other.counter)), allocator(std::move(other.allocator)) {
-    other.buffer = nullptr;
+    other.buffer = VK_NULL_HANDLE;
     other.allocation = nullptr;
 }
 

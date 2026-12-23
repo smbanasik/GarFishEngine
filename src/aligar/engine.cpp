@@ -1,6 +1,7 @@
 // Spencer Banasik
 // Created: 12/14/2024
 // Last Modified: 1/6/2025
+#include "aligar/scenes/prefab/test_single_cube.hpp"
 #include <aligar/engine.hpp>
 
 #include <cassert>
@@ -14,6 +15,7 @@
 #include <tracy/Tracy.hpp>
 #include <vulkan/vulkan.h>
 
+#include <aligar/scenes/prefab/prefabs.hpp>
 #include <common/logger.hpp>
 #include <common/paths.hpp>
 #include <renderer/debug_ui.hpp>
@@ -67,13 +69,18 @@ ag::Engine::Engine()
 
     camera.position = glm::vec3(0.f, 0.f, 1.f);
 
-    if (graphics_system.is_initialized()) {
-        graphics_system.set_can_render(true);
-        debug_ui::init_imgui(graphics_system.graphics_context, graphics_system.renderer,
-                             wi_manager.get_window(&wi_context));
-        std::string structurePath = path_finder.get_file_path("assets/structure.glb").string();
-        scene_system.create_scene("structure", {"structure", structurePath});
+    if (!graphics_system.is_initialized()) {
+        logger.error("CRITICAL: GRAPHICS SYSTEM IS NOT INITIALIZED");
+        return;
     }
+
+    graphics_system.set_can_render(true);
+    debug_ui::init_imgui(graphics_system.graphics_context, graphics_system.renderer,
+                         wi_manager.get_window(&wi_context));
+    std::string structurePath = path_finder.get_file_path("assets/structure.glb").string();
+    // scene_system.create_scene("structure", {"structure", structurePath});
+    scenes::prefab::TestSingleCube single_cube;
+    single_cube.load_prefab(graphics_system.graphics_context, graphics_system.asset_managers, scene_system);
 }
 
 ag::Engine::~Engine() {

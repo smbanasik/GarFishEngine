@@ -6,6 +6,7 @@
 
 #include <renderer/managers/asset_managers.hpp>
 #include <renderer/render_types.hpp>
+#include <vulkan/vulkan_core.h>
 
 namespace loader {
 struct AssetGroup {
@@ -42,7 +43,10 @@ inline std::string create_material_instance_handle_name(const std::string& scene
 // Destroys an asset group
 inline void destroy_assets(gs::AssetManagers& asset_managers, AssetGroup& asset_group,
                            gs::GraphicsContext& graphics_context) {
+    // TODO: we'll need to move this when we start doing asset streaming.
+    vkDeviceWaitIdle(graphics_context.core.device);
 
+    asset_managers.descriptor_pool_manager.delete_item(asset_group.descriptor_pool_handle);
     for (auto item : asset_group.mesh_handles) {
         asset_managers.mesh_manager.delete_item(item);
     }
@@ -55,7 +59,6 @@ inline void destroy_assets(gs::AssetManagers& asset_managers, AssetGroup& asset_
     for (auto item : asset_group.samplers) {
         vkDestroySampler(graphics_context.core.device, item, nullptr);
     }
-    asset_managers.descriptor_pool_manager.delete_item(asset_group.descriptor_pool_handle);
     asset_managers.buffer_manager.delete_item(asset_group.buffer_handle);
 };
 

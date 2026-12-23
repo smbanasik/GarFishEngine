@@ -70,7 +70,7 @@ class MaterialManager {
      * @returns A pointer to the new material instance.
      */
     vkc::MaterialInstance* add_material_instance(const std::string& material_instance_name,
-                                                 vkc::MaterialInstance& instance);
+                                                 vkc::MaterialInstance&& instance);
 
     /**
      * @brief Gets the material instance by name.

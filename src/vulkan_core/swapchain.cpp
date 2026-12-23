@@ -14,9 +14,9 @@ vkc::frames::SwapChain::SwapChain(SwapChain&& other) noexcept
     : swapchain(std::move(other.swapchain)), swapchain_format(std::move(other.swapchain_format)),
       swapchain_images(std::move(other.swapchain_images)),
       swapchain_image_views(std::move(other.swapchain_image_views)), core_handle(std::move(other.core_handle)) {
-    other.swapchain = nullptr;
+    other.swapchain = VK_NULL_HANDLE;
     for (auto it = other.swapchain_image_views.begin(); it != other.swapchain_image_views.end(); it++) {
-        *it = nullptr;
+        *it = VK_NULL_HANDLE;
     }
 }
 
@@ -39,10 +39,10 @@ void vkc::frames::SwapChain::remake_swapchain(uint32_t width, uint32_t height) {
     swapchain_image_views = vkb_swapchain.get_image_views().value();
 }
 void vkc::frames::SwapChain::destroy_swapchain() {
-    if (swapchain != nullptr)
+    if (swapchain != VK_NULL_HANDLE)
         vkDestroySwapchainKHR(core_handle->device, swapchain, nullptr);
     for (auto it = swapchain_image_views.begin(); it != swapchain_image_views.end(); it++) {
-        if (*it != nullptr)
+        if (*it != VK_NULL_HANDLE)
             vkDestroyImageView(core_handle->device, *it, nullptr);
     }
 }

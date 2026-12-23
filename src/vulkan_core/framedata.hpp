@@ -98,11 +98,11 @@ class FrameData {
         core_handle = std::move(other.core_handle);
         active_frames = std::move(other.active_frames);
         for (auto it = other.active_frames.begin(); it != other.active_frames.end(); it++) {
-            (*it).command_pool = nullptr;
-            (*it).command_buffer = nullptr;
-            (*it).render_fence = nullptr;
-            (*it).render_semaphore = nullptr;
-            (*it).swapchain_semaphore = nullptr;
+            (*it).command_pool = VK_NULL_HANDLE;
+            (*it).command_buffer = VK_NULL_HANDLE;
+            (*it).render_fence = VK_NULL_HANDLE;
+            (*it).render_semaphore = VK_NULL_HANDLE;
+            (*it).swapchain_semaphore = VK_NULL_HANDLE;
         }
         return *this;
     }

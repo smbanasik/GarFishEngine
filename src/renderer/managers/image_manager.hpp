@@ -24,7 +24,7 @@ class ImageManager {
     ImageManager& operator=(const ImageManager& other) = delete;
     ~ImageManager() {};
 
-    vkc::AllocatedImage* add_texture(const std::string& texture_name, const vkc::AllocatedImage& texture);
+    vkc::AllocatedImage* add_texture(const std::string& texture_name, vkc::AllocatedImage&& texture);
     vkc::AllocatedImage* add_texture_from_data(const std::string& texture_name, void* data, VkExtent3D size);
     vkc::AllocatedImage* add_texture_from_file(const std::string& texture_name, const std::string& file_path);
     vkc::AllocatedImage* get_texture(const std::string& texture_name);

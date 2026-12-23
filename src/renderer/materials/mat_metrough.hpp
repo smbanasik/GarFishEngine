@@ -60,9 +60,9 @@ struct GLTFMetallic_Roughness : public IBaseMaterial {
 
         MaterialResources(const vkc::ImageBufferAllocator& allocator)
             : color_image(allocator), metal_rough_image(allocator) {
-            color_sampler = nullptr;
-            metal_rough_sampler = nullptr;
-            data_buffer = nullptr;
+            color_sampler = VK_NULL_HANDLE;
+            metal_rough_sampler = VK_NULL_HANDLE;
+            data_buffer = VK_NULL_HANDLE;
             data_buffer_offset = 0;
         };
     };

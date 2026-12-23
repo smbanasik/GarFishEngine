@@ -4,6 +4,7 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/glm.hpp>
 
+#include <common/logger.hpp>
 #include <window_input/wi_types.hpp>
 
 void scenes::SceneManager::update_scenes(wi::Extent2D dims, ag::Camera& camera) {
@@ -21,7 +22,7 @@ void scenes::SceneManager::update_scenes(wi::Extent2D dims, ag::Camera& camera) 
 
 void scenes::SceneManager::draw_scenes(vkc::DrawContext& draw_cxt) {
 
-    for (auto scene : scene_list) {
+    for (auto& scene : scene_list) {
         scene.second.draw(glm::mat4{1.f}, draw_cxt);
     }
 }

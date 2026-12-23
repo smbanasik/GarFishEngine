@@ -62,7 +62,7 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
     assets->descriptor_pool_handle = loader::create_descriptor_pool_handle_name(scene_info.name);
     vkc::desc::DescriptorAllocatorGrowable scene_desc
         = vkc::desc::DescriptorAllocatorGrowable(graphics_context.core.device, gltf.materials.size(), sizes);
-    asset_managers.descriptor_pool_manager.add_item(assets->descriptor_pool_handle, scene_desc);
+    asset_managers.descriptor_pool_manager.add_item(assets->descriptor_pool_handle, std::move(scene_desc));
 
     for (fastgltf::Sampler& sampler : gltf.samplers) {
 
@@ -91,7 +91,7 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
             images.push_back(*img);
             assets->image_handles.push_back(
                 loader::create_image_handle_name(scene_info.name, assets->image_handles.size()));
-            asset_managers.image_manager.add_texture(assets->image_handles.back(), *img);
+            asset_managers.image_manager.add_texture(assets->image_handles.back(), std::move(*img));
         } else {
             images.push_back(*asset_managers.default_data.error_checkerboard);
             std::cout << "gltf failed to load texture " << image.name << std::endl;
@@ -102,7 +102,7 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
     vkc::AllocatedBuffer buffer = graphics_context.gpu_allocator.create_buffer(
         sizeof(gs::mat::GLTFMetallic_Roughness::MaterialConstants) * gltf.materials.size(),
         VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU);
-    auto* buff_pointer = asset_managers.buffer_manager.add_item(assets->buffer_handle, buffer);
+    auto* buff_pointer = asset_managers.buffer_manager.add_item(assets->buffer_handle, std::move(buffer));
     int data_index = 0;
     gs::mat::GLTFMetallic_Roughness::MaterialConstants* scene_material_constants
         = (gs::mat::GLTFMetallic_Roughness::MaterialConstants*)buff_pointer->info.pMappedData;
@@ -112,7 +112,7 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
         assets->material_instance_handles.push_back(
             loader::create_material_instance_handle_name(scene_info.name, assets->material_instance_handles.size()));
         vkc::MaterialInstance* mat_ptr
-            = asset_managers.mat_manager.add_material_instance(assets->material_instance_handles.back(), new_mat);
+            = asset_managers.mat_manager.add_material_instance(assets->material_instance_handles.back(), std::move(new_mat));
         materials.push_back(mat_ptr);
 
         gs::mat::GLTFMetallic_Roughness::MaterialConstants constants;
@@ -158,7 +158,7 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
         gs::MeshAsset new_mesh = gs::MeshAsset();
         assets->mesh_handles.push_back(loader::create_mesh_handle_name(scene_info.name, assets->mesh_handles.size()));
         gs::MeshAsset* new_mesh_ptr
-            = asset_managers.mesh_manager.add_item(assets->mesh_handles.back(), new_mesh);
+            = asset_managers.mesh_manager.add_item(assets->mesh_handles.back(), std::move(new_mesh));
         new_mesh_ptr->name = mesh.name;
 
         indices.clear();

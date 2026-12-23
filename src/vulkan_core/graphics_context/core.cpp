@@ -55,7 +55,7 @@ vkc::VKCore::VKCore(wi::WIManager* wi_manager, wi::WInputContext* wi_context) {
 vkc::VKCore::~VKCore() {
 
     vkDeviceWaitIdle(device);
-    if (instance != nullptr) {
+    if (instance != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(instance, surface, nullptr);
         vkDestroyDevice(device, nullptr);
         vkb::destroy_debug_utils_messenger(instance, debug_messenger);
@@ -66,11 +66,11 @@ vkc::VKCore::VKCore(VKCore&& other) noexcept
     : instance(std::move(other.instance)), gpu(std::move(other.gpu)), device(std::move(other.device)),
       surface(std::move(other.surface)), debug_messenger(std::move(other.debug_messenger)),
       graphics_queue(std::move(other.graphics_queue)), graphics_queue_family(std::move(other.graphics_queue_family)) {
-    other.instance = nullptr;
-    other.gpu = nullptr;
-    other.device = nullptr;
-    other.surface = nullptr;
-    other.debug_messenger = nullptr;
-    other.graphics_queue = nullptr;
+    other.instance = VK_NULL_HANDLE;
+    other.gpu = VK_NULL_HANDLE;
+    other.device = VK_NULL_HANDLE;
+    other.surface = VK_NULL_HANDLE;
+    other.debug_messenger = VK_NULL_HANDLE;
+    other.graphics_queue = VK_NULL_HANDLE;
     other.graphics_queue_family = 0;
 }

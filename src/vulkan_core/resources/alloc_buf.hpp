@@ -31,9 +31,9 @@ struct AllocatedBuffer {
     com::RefCounter counter;
     const ImageBufferAllocator* allocator;
 
-    AllocatedBuffer() : buffer(nullptr), allocation(nullptr), info(), counter(), allocator(nullptr) {}
+    AllocatedBuffer() : buffer(VK_NULL_HANDLE), allocation(nullptr), info(), counter(), allocator(nullptr) {}
     AllocatedBuffer(const ImageBufferAllocator& allocator)
-        : buffer(nullptr), allocation(nullptr), info(), counter(), allocator(&allocator) {}
+        : buffer(VK_NULL_HANDLE), allocation(nullptr), info(), counter(), allocator(&allocator) {}
     AllocatedBuffer(const AllocatedBuffer& other);
     AllocatedBuffer(AllocatedBuffer&& other) noexcept;
     void swap(AllocatedBuffer& other) noexcept {

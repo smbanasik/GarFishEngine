@@ -34,11 +34,11 @@ struct AllocatedImage {
     const ImageBufferAllocator* allocator;
 
     AllocatedImage()
-        : image(nullptr), image_view(nullptr), allocation(nullptr), image_size(), image_format(), counter(),
-          allocator(nullptr) {}
+        : image(VK_NULL_HANDLE), image_view(VK_NULL_HANDLE), allocation(nullptr), image_size(), image_format(),
+          counter(), allocator(nullptr) {}
     AllocatedImage(const ImageBufferAllocator& allocator)
-        : image(nullptr), image_view(nullptr), allocation(nullptr), image_size(), image_format(), counter(),
-          allocator(&allocator) {}
+        : image(VK_NULL_HANDLE), image_view(VK_NULL_HANDLE), allocation(nullptr), image_size(), image_format(),
+          counter(), allocator(&allocator) {}
     AllocatedImage(const AllocatedImage& other);
     AllocatedImage(AllocatedImage&& other) noexcept;
     void swap(AllocatedImage& other) noexcept {

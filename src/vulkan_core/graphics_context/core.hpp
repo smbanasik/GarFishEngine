@@ -48,12 +48,12 @@ class VKCore {
         debug_messenger = std::move(other.debug_messenger);
         graphics_queue = std::move(other.graphics_queue);
         graphics_queue_family = std::move(other.graphics_queue_family);
-        other.instance = nullptr;
-        other.gpu = nullptr;
-        other.device = nullptr;
-        other.surface = nullptr;
-        other.debug_messenger = nullptr;
-        other.graphics_queue = nullptr;
+        other.instance = VK_NULL_HANDLE;
+        other.gpu = VK_NULL_HANDLE;
+        other.device = VK_NULL_HANDLE;
+        other.surface = VK_NULL_HANDLE;
+        other.debug_messenger = VK_NULL_HANDLE;
+        other.graphics_queue = VK_NULL_HANDLE;
         other.graphics_queue_family = 0;
         return *this;
     }
@@ -65,14 +65,14 @@ class VKCore {
      * @details Handles instance extensions, logging, validation layers, and so on.
      * This is the substitute for global state, since Vulkan has none.
      */
-    VkInstance instance = nullptr;
+    VkInstance instance = VK_NULL_HANDLE;
 
     /**
      * @brief A representation of a physical GPU.
      * @details With the VKInstance, we can query the system for GPUs.
      * The GPU and it's physical capabilities are present here
      */
-    VkPhysicalDevice gpu = nullptr;
+    VkPhysicalDevice gpu = VK_NULL_HANDLE;
 
     /**
      * @brief The driver of the GPU.
@@ -80,19 +80,19 @@ class VKCore {
      * Created with a list of extensions we're enabling, this is how we actually
      * communicate with the GPU.
      */
-    VkDevice device = nullptr;
+    VkDevice device = VK_NULL_HANDLE;
 
     /**
      * @brief Window surface that Vulkan renders to.
      */
-    VkSurfaceKHR surface = nullptr;
+    VkSurfaceKHR surface = VK_NULL_HANDLE;
 
-    VkDebugUtilsMessengerEXT debug_messenger = nullptr;
+    VkDebugUtilsMessengerEXT debug_messenger = VK_NULL_HANDLE;
 
     /**
      * @brief Entrypoint for execution commands on GPU.
      */
-    VkQueue graphics_queue = nullptr;
+    VkQueue graphics_queue = VK_NULL_HANDLE;
 
     uint32_t graphics_queue_family = 0;
 };

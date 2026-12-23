@@ -5,8 +5,8 @@
 #include <vulkan_core/graphics_context/imgbuf_alloc.hpp>
 
 vkc::AllocatedImage* gs::ImageManager::add_texture(const std::string& texture_name,
-                                                        const vkc::AllocatedImage& texture) {
-    textures[texture_name] = texture;
+                                                        vkc::AllocatedImage&& texture) {
+    textures[texture_name] = std::move(texture);
     return &textures.at(texture_name);
 }
 vkc::AllocatedImage* gs::ImageManager::add_texture_from_data(const std::string& texture_name, void* data,

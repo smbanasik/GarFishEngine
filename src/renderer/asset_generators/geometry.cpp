@@ -40,5 +40,5 @@ gs::MeshAsset* generators::generate_simple_mesh_asset(const gs::MeshGeometry& ge
     new_mesh.name = asset_group.mesh_handles.back();
     new_mesh.surfaces.push_back(surface);
 
-    return asset_managers.mesh_manager.add_item(new_mesh.name, new_mesh);
+    return asset_managers.mesh_manager.add_item(new_mesh.name, std::move(new_mesh));
 }

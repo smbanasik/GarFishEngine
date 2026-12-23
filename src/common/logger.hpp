@@ -3,7 +3,6 @@
 
 #include <array>
 #include <stdint.h>
-#include <string>
 #include <string_view>
 
 namespace com {
@@ -46,8 +45,8 @@ constexpr uint8_t COLOR_MASK = 0b1u << COLOR_SHIFT;
 
 struct LoggerConfig {
     // No file, console info+, color and timestamp
-    static constexpr uint8_t FLAG_DEFAULTS = 0b11011110;
-
+    // static constexpr uint8_t FLAG_DEFAULTS = 0b11011110;
+    static constexpr uint8_t FLAG_DEFAULTS = 0b11001110;
     uint8_t flags = FLAG_DEFAULTS;
 
     void set_write_to_file(uint8_t flag) {

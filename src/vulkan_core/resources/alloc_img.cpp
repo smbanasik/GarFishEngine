@@ -9,8 +9,8 @@ vkc::AllocatedImage::AllocatedImage(AllocatedImage&& other) noexcept
     : image(std::move(other.image)), image_view(std::move(other.image_view)), allocation(std::move(other.allocation)),
       image_size(std::move(other.image_size)), image_format(std::move(other.image_format)),
       counter(std::move(other.counter)), allocator(std::move(other.allocator)) {
-    other.image = nullptr;
-    other.image_view = nullptr;
+    other.image = VK_NULL_HANDLE;
+    other.image_view = VK_NULL_HANDLE;
     other.allocation = nullptr;
 }
 

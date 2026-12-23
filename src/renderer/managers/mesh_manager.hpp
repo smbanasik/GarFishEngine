@@ -14,7 +14,10 @@ class MeshManager {
     MeshManager(const MeshManager& other) = delete;
     MeshManager& operator=(const MeshManager& other) = delete;
 
-    void add_mesh(gs::MeshAsset& mesh) { meshes[mesh.name] = mesh; }
+    void add_mesh(gs::MeshAsset&& mesh) {
+        gs::MeshAsset* slot = &meshes[mesh.name];
+        *slot = std::move(mesh);
+    }
     gs::MeshAsset* get_mesh(const std::string& name) { return &meshes[name]; }
     void delete_mesh(const std::string& name) { meshes.erase(name); }
 

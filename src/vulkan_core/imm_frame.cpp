@@ -17,7 +17,7 @@ vkc::frames::ImmediateFrame::ImmediateFrame(vkc::VKCore* core) : core_handle(cor
     vkCreateFence(core_handle->device, &fence_info, nullptr, &imm_fence);
 }
 vkc::frames::ImmediateFrame::~ImmediateFrame() {
-    if (imm_command_pool != nullptr) {
+    if (imm_command_pool != VK_NULL_HANDLE) {
         vkDestroyCommandPool(core_handle->device, imm_command_pool, nullptr);
         vkDestroyFence(core_handle->device, imm_fence, nullptr);
     }
@@ -25,8 +25,8 @@ vkc::frames::ImmediateFrame::~ImmediateFrame() {
 vkc::frames::ImmediateFrame::ImmediateFrame(ImmediateFrame&& other) noexcept
     : imm_fence(std::move(other.imm_fence)), imm_command_buffer(std::move(other.imm_command_buffer)),
       imm_command_pool(std::move(other.imm_command_pool)), core_handle(std::move(other.core_handle)) {
-    other.imm_command_pool = nullptr;
-    other.imm_fence = nullptr;
+    other.imm_command_pool = VK_NULL_HANDLE;
+    other.imm_fence = VK_NULL_HANDLE;
 }
 void vkc::frames::ImmediateFrame::immediate_submit(std::function<void(VkCommandBuffer cmd)>&& function) {
     vkResetFences(core_handle->device, 1, &imm_fence);

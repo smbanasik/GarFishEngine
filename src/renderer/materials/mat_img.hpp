@@ -44,7 +44,7 @@ struct MaterialImage : public IBaseMaterial {
         VkSampler color_sampler;
 
         MaterialResources(const vkc::ImageBufferAllocator& allocator) : color_image(allocator) {
-            color_sampler = nullptr;
+            color_sampler = VK_NULL_HANDLE;
         };
     };
 

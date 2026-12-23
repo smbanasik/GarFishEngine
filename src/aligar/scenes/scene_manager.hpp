@@ -31,7 +31,7 @@ class SceneManager {
     SceneManager operator=(SceneManager& other) = delete;
 
     Scene* get_scene(const std::string& name) { return &scene_list[name]; }
-    Scene* add_scene(const std::string& name, Scene& scene) {
+    Scene* add_scene(const std::string& name, Scene&& scene) {
         scene_list[name] = std::move(scene);
         return &scene_list[name];
     };

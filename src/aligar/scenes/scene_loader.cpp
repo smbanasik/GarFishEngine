@@ -2,6 +2,7 @@
 
 #include <renderer/asset_loaders/asset_group.hpp>
 #include <renderer/asset_loaders/gltf_loader.hpp>
+#include <vulkan/vulkan_core.h>
 
 scenes::Scene scenes::SceneLoader::load_scene(const Scene::SceneInfo& info) {
 
@@ -10,5 +11,6 @@ scenes::Scene scenes::SceneLoader::load_scene(const Scene::SceneInfo& info) {
     return **loader::gltf::load_gltf(*graphics_context, *assets_handle, info);
 }
 void scenes::SceneLoader::unload_scene(Scene& destroyed) {
+    vkDeviceWaitIdle(graphics_context->core.device);
     loader::destroy_assets(*assets_handle, destroyed.assets, *graphics_context);
 }
