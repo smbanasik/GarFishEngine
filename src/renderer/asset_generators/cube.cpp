@@ -30,7 +30,7 @@ generators::Cube generators::Cube::generate_cube(float edge_length) {
             vert.position = (f.normal + position_offsets[i]) * half_length;
             vert.normal = f.normal;
             vert.uv_x = (i == 1 || i == 2) ? 1.0f : 0.0f;
-            vert.uv_y = (i == 2 || i == 3) ? 1.0f : 0.0f;
+            vert.uv_y = (i == 2 || i == 3) ? -1.0f : 0.0f;
             vert.color = {1, 1, 1, 1};
         }
 

@@ -1,4 +1,3 @@
-#include "renderer/debug_ui.hpp"
 #include <renderer/core/graphics_system.hpp>
 
 #include <chrono>
@@ -6,8 +5,10 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 
+#include <renderer/debug_ui.hpp>
 #include <renderer/materials/mat_img.hpp>
 #include <renderer/materials/mat_metrough.hpp>
+#include <renderer/materials/mat_pbr.hpp>
 #include <vulkan_core/descriptors/desc_layoutbuilder.hpp>
 #include <window_input/wi_manager.hpp>
 
@@ -31,6 +32,7 @@ gs::GraphicsSystem::GraphicsSystem(const com::PathFinder& path_finder, wi::WIMan
     // Create Materials
     asset_managers.mat_manager.create_material<gs::mat::GLTFMetallic_Roughness>("metal_mat");
     asset_managers.mat_manager.create_material<gs::mat::MaterialImage>("font_mat");
+    asset_managers.mat_manager.create_material<gs::mat::GeneralPBR>("pbr_mat");
 
     // Init freetype for font manager
     FT_Error err = FT_Init_FreeType(&ft_lib);

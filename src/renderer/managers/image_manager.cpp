@@ -4,20 +4,18 @@
 
 #include <vulkan_core/graphics_context/imgbuf_alloc.hpp>
 
-vkc::AllocatedImage* gs::ImageManager::add_texture(const std::string& texture_name,
-                                                        vkc::AllocatedImage&& texture) {
+vkc::AllocatedImage* gs::ImageManager::add_texture(const std::string& texture_name, vkc::AllocatedImage&& texture) {
     textures[texture_name] = std::move(texture);
     return &textures.at(texture_name);
 }
 vkc::AllocatedImage* gs::ImageManager::add_texture_from_data(const std::string& texture_name, void* data,
-                                                                  VkExtent3D size) {
-    textures[texture_name]
-        = allocator->create_image(data, size, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_SAMPLED_BIT, false);
+                                                             VkExtent3D size, const VkFormat& format) {
+    textures[texture_name] = allocator->create_image(data, size, format, VK_IMAGE_USAGE_SAMPLED_BIT, false);
     return &textures.at(texture_name);
 }
 vkc::AllocatedImage* gs::ImageManager::add_texture_from_file(const std::string& texture_name,
-                                                                  const std::string& file_path) {
-    textures[texture_name] = vkc::img::load_image_from_path(allocator, file_path).value();
+                                                             const std::string& file_path, const VkFormat& format) {
+    textures[texture_name] = vkc::img::load_image_from_path(allocator, file_path, format).value();
     return &textures.at(texture_name);
 }
 vkc::AllocatedImage* gs::ImageManager::get_texture(const std::string& texture_name) {

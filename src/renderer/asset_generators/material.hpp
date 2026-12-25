@@ -5,6 +5,7 @@
 #include <renderer/core/graphics_context.hpp>
 #include <renderer/managers/asset_managers.hpp>
 #include <renderer/materials/mat_metrough.hpp>
+#include <renderer/materials/mat_pbr.hpp>
 #include <vulkan_core/mat_types.hpp>
 
 namespace generators {
@@ -14,6 +15,11 @@ vkc::MaterialInstance* generate_matrough_instance(const gs::mat::GLTFMetallic_Ro
                                                   gs::GraphicsContext& graphics_context,
                                                   gs::AssetManagers& asset_managers, loader::AssetGroup& asset_group,
                                                   const std::string& name, const std::string& material_name);
+
+vkc::MaterialInstance* generate_pbr_instance(const gs::mat::GeneralPBR::MaterialSpec& spec,
+                                             gs::GraphicsContext& graphics_context, gs::AssetManagers& asset_managers,
+                                             loader::AssetGroup& asset_group, const std::string& name,
+                                             const std::string& material_name);
 
 } // namespace generators
 

@@ -111,8 +111,8 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
         vkc::MaterialInstance new_mat;
         assets->material_instance_handles.push_back(
             loader::create_material_instance_handle_name(scene_info.name, assets->material_instance_handles.size()));
-        vkc::MaterialInstance* mat_ptr
-            = asset_managers.mat_manager.add_material_instance(assets->material_instance_handles.back(), std::move(new_mat));
+        vkc::MaterialInstance* mat_ptr = asset_managers.mat_manager.add_material_instance(
+            assets->material_instance_handles.back(), std::move(new_mat));
         materials.push_back(mat_ptr);
 
         gs::mat::GLTFMetallic_Roughness::MaterialConstants constants;
@@ -306,8 +306,9 @@ VkSamplerMipmapMode loader::gltf::extract_mipmap_mode(fastgltf::Filter filter) {
     }
 }
 
+// TODO: need to check if image is albedo or not, and if so apply SRGB to it.
 std::optional<vkc::AllocatedImage> loader::gltf::load_image(vkc::ImageBufferAllocator& allocator,
-                                                                fastgltf::Asset& asset, fastgltf::Image& image) {
+                                                            fastgltf::Asset& asset, fastgltf::Image& image) {
     vkc::AllocatedImage newImage;
 
     int width, height, nrChannels;

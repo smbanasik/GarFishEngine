@@ -27,6 +27,7 @@ class Camera {
 
     glm::mat4 get_view_matrix();
     glm::mat4 get_rotation_matrix();
+    glm::vec3 get_position();
 
     static void glfw_camera_callback(wi::WInputContext* context, wi::Key* key);
     static void glfw_camera_mouse(wi::WInputContext* context);

@@ -5,10 +5,8 @@
  */
 #ifndef GF_RESOURCE_MANAGER_HPP
 #define GF_RESOURCE_MANAGER_HPP
-#include <memory>
 #include <string>
 #include <unordered_map>
-#include <vector>
 
 #include <vulkan_core/images.hpp>
 
@@ -25,8 +23,10 @@ class ImageManager {
     ~ImageManager() {};
 
     vkc::AllocatedImage* add_texture(const std::string& texture_name, vkc::AllocatedImage&& texture);
-    vkc::AllocatedImage* add_texture_from_data(const std::string& texture_name, void* data, VkExtent3D size);
-    vkc::AllocatedImage* add_texture_from_file(const std::string& texture_name, const std::string& file_path);
+    vkc::AllocatedImage* add_texture_from_data(const std::string& texture_name, void* data, VkExtent3D size,
+                                               const VkFormat& format = VK_FORMAT_R8G8B8A8_UNORM);
+    vkc::AllocatedImage* add_texture_from_file(const std::string& texture_name, const std::string& file_path,
+                                               const VkFormat& format = VK_FORMAT_R8G8B8A8_UNORM);
     vkc::AllocatedImage* get_texture(const std::string& texture_name);
     void delete_texture(const std::string& texture_name);
 

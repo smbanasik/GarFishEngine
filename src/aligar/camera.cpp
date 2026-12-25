@@ -1,12 +1,12 @@
 #include <aligar/camera.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/glm.hpp>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 #define GLFW_INCLUDE_VULKAN
-#include<GLFW/glfw3.h>
+#include <GLFW/glfw3.h>
 
 #include <window_input/wi_manager.hpp>
 #include <window_input/wi_types.hpp>
@@ -23,42 +23,45 @@ glm::mat4 ag::Camera::get_view_matrix() {
     return glm::inverse(camera_translation * camera_rotation);
 }
 glm::mat4 ag::Camera::get_rotation_matrix() {
-    glm::quat pitch_rotation = glm::angleAxis(pitch, glm::vec3{ 1.f, 0.f, 0.f });
-    glm::quat yaw_rotation = glm::angleAxis(yaw, glm::vec3{ 0.f, -1.f, 0.f });
+    glm::quat pitch_rotation = glm::angleAxis(pitch, glm::vec3{1.f, 0.f, 0.f});
+    glm::quat yaw_rotation = glm::angleAxis(yaw, glm::vec3{0.f, -1.f, 0.f});
     return glm::toMat4(yaw_rotation) * glm::toMat4(pitch_rotation);
+}
+glm::vec3 ag::Camera::get_position() {
+    return position;
 }
 
 void ag::Camera::glfw_camera_callback(wi::WInputContext* context, wi::Key* key) {
     if (key->action == GLFW_PRESS) {
         switch (key->key) {
-        case GLFW_KEY_W:
-            Camera::velocity.z = -1;
-            break;
-        case GLFW_KEY_S:
-            Camera::velocity.z = 1;
-            break;
-        case GLFW_KEY_A:
-            Camera::velocity.x = -1;
-            break;
-        case GLFW_KEY_D:
-            Camera::velocity.x = 1;
-            break;
+            case GLFW_KEY_W:
+                Camera::velocity.z = -1;
+                break;
+            case GLFW_KEY_S:
+                Camera::velocity.z = 1;
+                break;
+            case GLFW_KEY_A:
+                Camera::velocity.x = -1;
+                break;
+            case GLFW_KEY_D:
+                Camera::velocity.x = 1;
+                break;
         }
     }
     if (key->action == GLFW_RELEASE) {
         switch (key->key) {
-        case GLFW_KEY_W:
-            Camera::velocity.z = 0;
-            break;
-        case GLFW_KEY_S:
-            Camera::velocity.z = 0;
-            break;
-        case GLFW_KEY_A:
-            Camera::velocity.x = 0;
-            break;
-        case GLFW_KEY_D:
-            Camera::velocity.x = 0;
-            break;
+            case GLFW_KEY_W:
+                Camera::velocity.z = 0;
+                break;
+            case GLFW_KEY_S:
+                Camera::velocity.z = 0;
+                break;
+            case GLFW_KEY_A:
+                Camera::velocity.x = 0;
+                break;
+            case GLFW_KEY_D:
+                Camera::velocity.x = 0;
+                break;
         }
     }
 }
@@ -88,6 +91,6 @@ void ag::Camera::update() {
 void ag::Camera::mouse_swap(wi::WInputContext* context, wi::Key* key) {
     if (key->action == GLFW_PRESS)
         mouse_enabled = !mouse_enabled;
-    
+
     (mouse_enabled) ? context->mouse.enable_cursor() : context->mouse.disable_cursor();
 }

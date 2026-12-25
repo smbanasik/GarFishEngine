@@ -38,6 +38,7 @@ struct GPUSceneData {
     glm::vec4 ambient_color;
     glm::vec4 sunlight_direction;
     glm::vec4 sunlight_color;
+    glm::vec4 camera_pos;
 };
 
 struct ComputePushConstants {
