@@ -210,6 +210,14 @@ std::optional<std::shared_ptr<scenes::Scene>> loader::gltf::load_gltf(gs::Graphi
                     gltf, gltf.accessors[(*colors).accessorIndex],
                     [&](glm::vec4 v, size_t index) { vertices[initial_vtx + index].color = v; });
             }
+
+            auto tangents = p.findAttribute("TANGENT");
+            if (tangents != p.attributes.end()) {
+                fastgltf::iterateAccessorWithIndex<glm::vec4>(
+                    gltf, gltf.accessors[(*tangents).accessorIndex],
+                    [&](glm::vec4 t, size_t index) { vertices[initial_vtx + index].tangent = t; });
+            }
+
             if (p.materialIndex.has_value()) {
                 newSurface.material = materials[p.materialIndex.value()];
             } else {

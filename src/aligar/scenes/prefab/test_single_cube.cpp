@@ -50,11 +50,13 @@ void scenes::prefab::TestSingleCube::load_prefab(gs::GraphicsContext& graphics_c
     this->color_image_path = graphics_context.path_finder.get_file_path(this->color_image_path);
     this->metallic_roughness_image_path
         = graphics_context.path_finder.get_file_path(this->metallic_roughness_image_path);
+    this->normal_image_path = graphics_context.path_finder.get_file_path(this->normal_image_path);
 
     for (auto& spec : this->material_specs) {
         spec.color_sampler = asset_managers.default_data.default_sampler_linear;
         spec.metal_rough_sampler = asset_managers.default_data.default_sampler_linear;
         spec.pass = vkc::MaterialPass::MainColor;
+        spec.normal_sampler = asset_managers.default_data.default_sampler_linear;
     }
 
     constexpr glm::vec4 DEFAULT_COLOR_FACTOR = {1.f, 1.f, 1.f, 1.f};
@@ -116,20 +118,20 @@ void scenes::prefab::TestSingleCube::load_prefab(gs::GraphicsContext& graphics_c
 
     {
         size_t idx = COLOR_CUBE_IDX;
-        this->load_images(graphics_context, asset_managers, idx, "", "");
+        this->load_images(graphics_context, asset_managers, idx, "", "", "");
     }
     {
         size_t idx = ALBEDO_CUBE_IDX;
-        this->load_images(graphics_context, asset_managers, idx, this->color_image_path, "");
+        this->load_images(graphics_context, asset_managers, idx, this->color_image_path, "", "");
     }
     {
         size_t idx = METROUGH_CUBE_IDX;
         this->load_images(graphics_context, asset_managers, idx, this->color_image_path,
-                          this->metallic_roughness_image_path);
+                          this->metallic_roughness_image_path, this->normal_image_path);
     }
     {
         size_t idx = LIGHT_CUBE_IDX;
-        this->load_images(graphics_context, asset_managers, idx, "", "");
+        this->load_images(graphics_context, asset_managers, idx, "", "", "");
     }
 
     for (size_t idx = 0; idx < NUM_CUBES; idx++) {
@@ -152,13 +154,15 @@ void scenes::prefab::TestSingleCube::load_prefab(gs::GraphicsContext& graphics_c
 void scenes::prefab::TestSingleCube::load_images(gs::GraphicsContext& graphics_context,
                                                  gs::AssetManagers& asset_managers, size_t idx,
                                                  const std::string& color_image_path,
-                                                 const std::string& metrough_image_path) {
+                                                 const std::string& metrough_image_path,
+                                                 const std::string& normal_image_path) {
 
     loader::AssetGroup& asset_group = this->asset_groups[idx];
     std::string& name = this->names[idx];
 
     asset_group.image_handles.push_back(loader::create_image_handle_name(name, 0));
     asset_group.image_handles.push_back(loader::create_image_handle_name(name, 1));
+    asset_group.image_handles.push_back(loader::create_image_handle_name(name, 2));
 
     std::optional<vkc::AllocatedImage> color_img
         = vkc::img::load_image_from_path(&graphics_context.gpu_allocator, color_image_path, VK_FORMAT_R8G8B8A8_SRGB);
@@ -180,5 +184,16 @@ void scenes::prefab::TestSingleCube::load_images(gs::GraphicsContext& graphics_c
 
     } else {
         this->material_specs[idx].metal_rough_image = nullptr;
+    }
+
+    std::optional<vkc::AllocatedImage> normal_img
+        = vkc::img::load_image_from_path(&graphics_context.gpu_allocator, normal_image_path);
+
+    if (normal_img.has_value()) {
+        asset_managers.image_manager.add_texture(asset_group.image_handles[2], std::move(normal_img.value()));
+        this->material_specs[idx].normal_image = asset_managers.image_manager.get_texture(asset_group.image_handles[2]);
+
+    } else {
+        this->material_specs[idx].normal_image = nullptr;
     }
 }

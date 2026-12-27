@@ -38,10 +38,12 @@ class TestSingleCube {
 
     std::string color_image_path = "assets/cube_color.png";
     std::string metallic_roughness_image_path = "assets/cube_metallic.png";
+    std::string normal_image_path = "assets/cube_normal.png";
 
   private:
     void load_images(gs::GraphicsContext& graphics_context, gs::AssetManagers& asset_managers, size_t idx,
-                     const std::string& color_image_path, const std::string& metrough_image_path);
+                     const std::string& color_image_path, const std::string& metrough_image_path,
+                     const std::string& normal_image_path);
 };
 } // namespace scenes::prefab
 

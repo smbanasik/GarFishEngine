@@ -1,5 +1,8 @@
 #include <renderer/asset_generators/cube.hpp>
 
+#include <renderer/mesh_geometry.hpp>
+#include <renderer/tangents.hpp>
+
 const std::array<generators::Cube::FaceInfo, 6> generators::Cube::default_face_info = {{
     {{1, 0, 0}, {0, 0, -1}, {0, 1, 0}},  // +x
     {{-1, 0, 0}, {0, 0, 1}, {0, 1, 0}},  // -x
@@ -50,5 +53,6 @@ gs::MeshGeometry generators::Cube::to_mesh_geometry() const {
     gs::MeshGeometry mesh_geo;
     mesh_geo.indices.insert(mesh_geo.indices.begin(), this->indices.begin(), this->indices.end());
     mesh_geo.vertices.insert(mesh_geo.vertices.begin(), this->verts.begin(), this->verts.end());
+    gs::compute_tangents(mesh_geo);
     return mesh_geo;
 }

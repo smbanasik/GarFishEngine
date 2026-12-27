@@ -33,7 +33,8 @@ struct Vertex {
     float uv_x;
     glm::vec3 normal;
     float uv_y;
-    glm::vec4 color;
+    glm::vec4 color; // TODO: convert to UNSIGNED_BYTE.
+    glm::vec4 tangent;
 };
 
 /**

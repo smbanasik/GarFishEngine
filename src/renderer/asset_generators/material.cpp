@@ -70,6 +70,10 @@ vkc::MaterialInstance* generators::generate_pbr_instance(const gs::mat::GeneralP
     resources.metal_rough_sampler = spec.metal_rough_sampler != VK_NULL_HANDLE
                                       ? spec.metal_rough_sampler
                                       : asset_managers.default_data.default_sampler_linear;
+    resources.normal_image = spec.normal_image != nullptr ? *spec.normal_image : *asset_managers.default_data.normal;
+    resources.normal_sampler = spec.normal_sampler != VK_NULL_HANDLE
+                                 ? spec.normal_sampler
+                                 : asset_managers.default_data.default_sampler_linear;
     resources.data_buffer = buffer->buffer;
     resources.data_buffer_offset
         = sizeof(gs::mat::GeneralPBR::MaterialConstants) * asset_group.material_instance_handles.size();

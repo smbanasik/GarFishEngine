@@ -25,6 +25,7 @@ class DefaultData {
     vkc::AllocatedImage* black;
     vkc::AllocatedImage* magenta;
     vkc::AllocatedImage* error_checkerboard;
+    vkc::AllocatedImage* normal;
 
   private:
     VkDevice device;

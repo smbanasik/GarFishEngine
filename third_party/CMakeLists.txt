@@ -36,5 +36,12 @@ imgui/backends/imgui_impl_glfw.cpp
 
 target_link_libraries(imgui PUBLIC Vulkan::Vulkan glfw)
 
+enable_language(C)
+add_library(mikktspace STATIC)
+target_include_directories(mikktspace INTERFACE ${CMAKE_CURRENT_LIST_DIR}/MikkTSpace)
+target_sources(mikktspace PRIVATE
+MikkTSpace/mikktspace.c
+)
+
 add_library(aligar_deps INTERFACE)
-target_link_libraries(aligar_deps INTERFACE Vulkan::Vulkan glfw vma vk-bootstrap::vk-bootstrap Tracy::TracyClient imgui glm stb_image fastgltf::fastgltf ft_lib)
+target_link_libraries(aligar_deps INTERFACE Vulkan::Vulkan glfw vma vk-bootstrap::vk-bootstrap Tracy::TracyClient imgui glm stb_image fastgltf::fastgltf ft_lib mikktspace)

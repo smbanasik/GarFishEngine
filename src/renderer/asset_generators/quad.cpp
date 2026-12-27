@@ -1,6 +1,7 @@
 #include <renderer/asset_generators/quad.hpp>
 
 #include <renderer/mesh_geometry.hpp>
+#include <renderer/tangents.hpp>
 
 generators::Quad generators::Quad::generate_textured_quad(glm::vec4 vert_rect, glm::vec4 texture_rect) {
 
@@ -32,5 +33,6 @@ gs::MeshGeometry generators::Quad::to_mesh_geometry() const {
     gs::MeshGeometry mesh_geo;
     mesh_geo.indices.insert(mesh_geo.indices.begin(), this->indices.begin(), this->indices.end());
     mesh_geo.vertices.insert(mesh_geo.vertices.begin(), this->verts.begin(), this->verts.end());
+    gs::compute_tangents(mesh_geo);
     return mesh_geo;
 }

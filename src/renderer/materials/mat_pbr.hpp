@@ -55,6 +55,8 @@ struct GeneralPBR : public IBaseMaterial {
         VkSampler color_sampler;
         vkc::AllocatedImage metal_rough_image;
         VkSampler metal_rough_sampler;
+        vkc::AllocatedImage normal_image;
+        VkSampler normal_sampler;
         VkBuffer data_buffer;
         uint32_t data_buffer_offset;
 
@@ -62,6 +64,7 @@ struct GeneralPBR : public IBaseMaterial {
             : color_image(allocator), metal_rough_image(allocator) {
             color_sampler = VK_NULL_HANDLE;
             metal_rough_sampler = VK_NULL_HANDLE;
+            normal_sampler = VK_NULL_HANDLE;
             data_buffer = VK_NULL_HANDLE;
             data_buffer_offset = 0;
         };
@@ -74,8 +77,10 @@ struct GeneralPBR : public IBaseMaterial {
         MaterialConstants constants{};
         vkc::AllocatedImage* color_image = nullptr;
         vkc::AllocatedImage* metal_rough_image = nullptr;
+        vkc::AllocatedImage* normal_image = nullptr;
         VkSampler color_sampler = VK_NULL_HANDLE;
         VkSampler metal_rough_sampler = VK_NULL_HANDLE;
+        VkSampler normal_sampler = VK_NULL_HANDLE;
     };
 
     vkc::MaterialPipeline opaque_pipeline;

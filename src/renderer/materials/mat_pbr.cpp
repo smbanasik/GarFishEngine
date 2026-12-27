@@ -2,6 +2,7 @@
 
 #include <iostream>
 
+#include <vulkan/vulkan_core.h>
 #include <vulkan_core/descriptors/desc_layoutbuilder.hpp>
 #include <vulkan_core/initializers.hpp>
 #include <vulkan_core/mat_types.hpp>
@@ -47,6 +48,7 @@ void gs::mat::GeneralPBR::build_pipelines(gs::GraphicsContext& graphics_context,
     layout_builder.add_binding(0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER);
     layout_builder.add_binding(1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
     layout_builder.add_binding(2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
+    layout_builder.add_binding(3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
 
     material_layout
         = layout_builder.build(graphics_context.core.device, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT);
@@ -117,6 +119,8 @@ vkc::MaterialInstance gs::mat::GeneralPBR::write_material(
     writer.write_image(1, mat_resources->color_image.image_view, mat_resources->color_sampler,
                        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
     writer.write_image(2, mat_resources->metal_rough_image.image_view, mat_resources->metal_rough_sampler,
+                       VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
+    writer.write_image(3, mat_resources->normal_image.image_view, mat_resources->normal_sampler,
                        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER);
     writer.update_set(device, mat_data.material_set);
     return mat_data;
